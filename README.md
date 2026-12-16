@@ -4,7 +4,7 @@ The joint target is 82 mAP@200 and 80 P@200 from one student. The experiments us
 
 ## Original-image study
 
-Best raw-image replay so far is **81.302 mAP@200 and 79.040 P@200** for `ident3` on the same checkpoint. See `results/ident_replay.json` for its SHA-256 and errors. It has 152 queries with zero correct results. The original paper reports 81.1 and 79.1. This checkpoint falls short of both the joint target and the paper's precision.
+The best joint score from raw-image replay so far is **81.302 mAP@200 and 79.040 P@200** for `ident3` on the same checkpoint. See `results/ident_replay.json` for its SHA-256 and errors. It has 152 queries with zero correct results. The original paper reports 81.1 and 79.1. This checkpoint falls short of both the joint target and the paper's precision.
 
 `ident` uses the shared alternatives loss below and an extra .5 coefficient on sketch text KD, evaluated on the identical input. Its historical implementation repeats the forward pass. The objective is mathematically equivalent to a 1.5 sketch coefficient. We test the one-pass form separately because floating point differences can affect training. No gain from this control alone is evidence of a novel method. Experiments with transformed images are excluded. Their logs remain for transparency under `results/` and can be reproduced at commit `1c111af`.
 
@@ -190,6 +190,17 @@ All 47 tests passed on Colab. See `results/kd_twocheck32_replay.json` for raw-im
 
 With two tokens, the shared term adds 0.242 mAP and 0.097 P and reduces the zero-hit count by nine. Both configurations peak in epoch two. In `twopool2`, 46,046 of the slots retrieved for window sketches contain doors. In the opposite direction, door sketches retrieve 32,673 window photos. These counts include repeated retrievals of the same gallery items across queries. Saw remains the lowest-precision class at 50.3 percent. The two-token checkpoint has higher mAP than `ident3` and lower precision.
 
+## 4 tokens per visual block
+
+Both runs use LR .05, sketch weight 1.5, and 4 tokens per branch in each of the twelve visual layers. Only the pooled variant adds the .25 shared alternatives term at temperature .035.
+
+All 50 tests passed on Colab. See `results/kd_fourcheck32_replay.json` for raw-image verification.
+
+| Setting | Checkpoint | mAP@200 | P@200 | Zero hits |
+|---|---|---:|---:|---:|
+| With alternatives | fourpool3 | 80.354 | 78.065 | 171 |
+| Full-class text only | four2 | 80.162 | 77.990 | 143 |
+
 ## What is missing from the student
 
 `results/paired_pool.json` reports paired fast precision diagnostics. For `pool3`, disabling the sketch prompts reduces P from 78.65 to 55.48. Disabling the photo prompts gives 75.45. Both branches frozen give 33.84. The teacher has P at least .8 on 615 queries where `pool3` scores below .2. The largest teacher advantages by class occur on saw (+26.43), seagull (+25.12) and door (+24.87).
@@ -256,4 +267,4 @@ A text concept can rank images even when its own class is absent from a batch. `
 | Pooling with teacher sketch T=.028 | softteach2 | 80.435 | 78.325 |
 | Pooling with modality weight 1 | lowercm2 | 80.326 | 78.217 |
 
-`src/transport.py` uses an orthogonal Procrustes fit on epoch-one training views from both branches. It aligns frozen teacher representations with unprompted student coordinates. Requiring agreement in the complement of the text span performed worse than transferring all projected features. Increasing the number of tokens reversed the gain from pooling. The three-token setting remains the strongest of the matched pooling variants.
+`src/transport.py` uses an orthogonal Procrustes fit on epoch-one training views from both branches. It aligns frozen teacher representations with unprompted student coordinates. Requiring agreement in the complement of the text span performed worse than transferring all projected features. Increasing the number of tokens reversed the gain from pooling. The later two-token study reached 81.391 mAP and 78.970 P with shared alternatives. It exceeds the matched three-token single-pass setting by 0.471 mAP and 0.350 P.

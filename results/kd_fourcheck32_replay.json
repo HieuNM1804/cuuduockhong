@@ -1,0 +1,264 @@
+{
+  "classes": [
+    "bat",
+    "cabin",
+    "cow",
+    "dolphin",
+    "door",
+    "giraffe",
+    "helicopter",
+    "mouse",
+    "pear",
+    "raccoon",
+    "rhinoceros",
+    "saw",
+    "scissors",
+    "seagull",
+    "skyscraper",
+    "songbird",
+    "sword",
+    "tree",
+    "wheelchair",
+    "windmill",
+    "window"
+  ],
+  "gpu": "NVIDIA A100-SXM4-80GB",
+  "runs": {
+    "fourpool3": {
+      "map200": 0.8035569190979004,
+      "p200": 0.7806869149208069,
+      "zero": 171,
+      "low": 1068,
+      "per_class": [
+        0.6859685182571411,
+        0.8972343802452087,
+        0.7995947599411011,
+        0.8495339155197144,
+        0.6042906641960144,
+        0.8306909203529358,
+        0.9175938963890076,
+        0.7476417422294617,
+        0.9391565918922424,
+        0.6781156063079834,
+        0.8295323252677917,
+        0.4989567995071411,
+        0.774990975856781,
+        0.6209384202957153,
+        0.8742843866348267,
+        0.9275520443916321,
+        0.7562066316604614,
+        0.8926641345024109,
+        0.8712084889411926,
+        0.9059531688690186,
+        0.5089440941810608
+      ],
+      "repo_map": 0.8035401701927185,
+      "repo_p": 0.7806538343429565,
+      "sha256": "f815e5f8fd1d0022c59abfb6bf4fba016e25ae407ff3a459709ff2e9b521b21b",
+      "errors": {
+        "bat": {
+          "mouse": 5501,
+          "dolphin": 4058
+        },
+        "cabin": {
+          "door": 5517,
+          "window": 3709
+        },
+        "cow": {
+          "rhinoceros": 21545,
+          "giraffe": 3193
+        },
+        "dolphin": {
+          "seagull": 7102,
+          "bat": 3515
+        },
+        "door": {
+          "window": 35701,
+          "cabin": 3480
+        },
+        "giraffe": {
+          "cow": 12818,
+          "rhinoceros": 4668
+        },
+        "helicopter": {
+          "windmill": 2427,
+          "bat": 2094
+        },
+        "mouse": {
+          "bat": 8672,
+          "raccoon": 8053
+        },
+        "pear": {
+          "bat": 3142,
+          "dolphin": 996
+        },
+        "raccoon": {
+          "mouse": 14136,
+          "bat": 9914
+        },
+        "rhinoceros": {
+          "cow": 16011,
+          "bat": 1036
+        },
+        "saw": {
+          "sword": 29918,
+          "scissors": 11152
+        },
+        "scissors": {
+          "saw": 8494,
+          "sword": 4762
+        },
+        "seagull": {
+          "songbird": 26478,
+          "bat": 12910
+        },
+        "skyscraper": {
+          "door": 4347,
+          "windmill": 3828
+        },
+        "songbird": {
+          "seagull": 6148,
+          "dolphin": 403
+        },
+        "sword": {
+          "saw": 13939,
+          "scissors": 10485
+        },
+        "tree": {
+          "windmill": 2076,
+          "pear": 2052
+        },
+        "wheelchair": {
+          "windmill": 5757,
+          "saw": 4038
+        },
+        "windmill": {
+          "helicopter": 3253,
+          "saw": 2255
+        },
+        "window": {
+          "door": 46491,
+          "skyscraper": 2497
+        }
+      }
+    },
+    "four2": {
+      "map200": 0.8016449809074402,
+      "p200": 0.7798904776573181,
+      "zero": 143,
+      "low": 1021,
+      "per_class": [
+        0.6093857884407043,
+        0.9087454080581665,
+        0.8287843465805054,
+        0.8285847306251526,
+        0.6278114318847656,
+        0.8506537675857544,
+        0.9223592281341553,
+        0.7384775876998901,
+        0.9430522322654724,
+        0.6404762268066406,
+        0.7900899052619934,
+        0.5224906206130981,
+        0.8110215067863464,
+        0.7058408260345459,
+        0.7556238770484924,
+        0.9027315378189087,
+        0.8137437701225281,
+        0.8926641345024109,
+        0.932869017124176,
+        0.862299382686615,
+        0.49587544798851013
+      ],
+      "repo_map": 0.8016230463981628,
+      "repo_p": 0.7798960208892822,
+      "sha256": "6289fd09a617c6f501a73808f6b9fda01a10b56a651a5286a1150ec92b9ea3b0",
+      "errors": {
+        "bat": {
+          "mouse": 6908,
+          "saw": 4540
+        },
+        "cabin": {
+          "door": 5119,
+          "window": 2756
+        },
+        "cow": {
+          "rhinoceros": 16657,
+          "giraffe": 4053
+        },
+        "dolphin": {
+          "seagull": 10516,
+          "cow": 2403
+        },
+        "door": {
+          "window": 34541,
+          "cabin": 3343
+        },
+        "giraffe": {
+          "cow": 12166,
+          "rhinoceros": 3025
+        },
+        "helicopter": {
+          "saw": 2478,
+          "scissors": 1571
+        },
+        "mouse": {
+          "raccoon": 8584,
+          "bat": 7072
+        },
+        "pear": {
+          "seagull": 1945,
+          "bat": 1540
+        },
+        "raccoon": {
+          "mouse": 16408,
+          "bat": 10559
+        },
+        "rhinoceros": {
+          "cow": 20492,
+          "raccoon": 658
+        },
+        "saw": {
+          "sword": 28966,
+          "scissors": 11413
+        },
+        "scissors": {
+          "saw": 7323,
+          "sword": 5682
+        },
+        "seagull": {
+          "songbird": 19052,
+          "bat": 7615
+        },
+        "skyscraper": {
+          "door": 9257,
+          "windmill": 5323
+        },
+        "songbird": {
+          "seagull": 8982,
+          "dolphin": 422
+        },
+        "sword": {
+          "saw": 9915,
+          "scissors": 9667
+        },
+        "tree": {
+          "pear": 2034,
+          "cabin": 1722
+        },
+        "wheelchair": {
+          "saw": 2946,
+          "windmill": 1288
+        },
+        "windmill": {
+          "helicopter": 3761,
+          "sword": 3718
+        },
+        "window": {
+          "door": 49425,
+          "cabin": 2244
+        }
+      }
+    }
+  }
+}
