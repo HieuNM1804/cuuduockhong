@@ -177,6 +177,19 @@ All 47 tests passed on Colab. See `results/kd_intensitycheck32_replay.json` for 
 | Weight .25 and T .035 | regular2 | 80.538 | 78.496 | 149 |
 | No alternatives | reference2 | 80.472 | 78.379 | 128 |
 
+## 2 tokens per visual block
+
+Both runs use LR .05, sketch weight 1.5, and 2 tokens per branch in each of the twelve visual layers. Only the pooled variant adds the .25 shared alternatives term at temperature .035.
+
+All 47 tests passed on Colab. See `results/kd_twocheck32_replay.json` for raw-image verification.
+
+| Setting | Checkpoint | mAP@200 | P@200 | Zero hits |
+|---|---|---:|---:|---:|
+| With alternatives | twopool2 | 81.391 | 78.970 | 138 |
+| Full-class text only | two2 | 81.149 | 78.873 | 147 |
+
+With two tokens, the shared term adds 0.242 mAP and 0.097 P and reduces the zero-hit count by nine. Both configurations peak in epoch two. In `twopool2`, 46,046 of the slots retrieved for window sketches contain doors. In the opposite direction, door sketches retrieve 32,673 window photos. These counts include repeated retrievals of the same gallery items across queries. Saw remains the lowest-precision class at 50.3 percent. The two-token checkpoint has higher mAP than `ident3` and lower precision.
+
 ## What is missing from the student
 
 `results/paired_pool.json` reports paired fast precision diagnostics. For `pool3`, disabling the sketch prompts reduces P from 78.65 to 55.48. Disabling the photo prompts gives 75.45. Both branches frozen give 33.84. The teacher has P at least .8 on 615 queries where `pool3` scores below .2. The largest teacher advantages by class occur on saw (+26.43), seagull (+25.12) and door (+24.87).
