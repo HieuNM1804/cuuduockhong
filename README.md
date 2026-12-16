@@ -1,26 +1,35 @@
-# Distillation on Sketchy-Ext-2 · CLIP ViT-B/32
+# CLIP ViT-B/32 distillation on Sketchy-Ext-2
 
-Goal: 82 mAP@200 and 80 P@200 on a single checkpoint. Selection and hyperparameter tuning use the 21 unseen classes. This is an exploratory test-selected protocol. No unseen labels enter SGD. Retrieval uses cosine similarity from a single student with separate sketch and photo visual prompts. The teacher is reused from a private cache.
+The joint target is 82 mAP@200 and 80 P@200 from one student. The experiments use all 21 unseen classes to tune hyperparameters and select checkpoints. Scores are exploratory and test-selected. No unseen labels enter the training loss. A final claim of generalization needs independent evaluation.
 
-## First screening runs
+## Raw-image replay on Colab A100
 
-| Setting | mAP@200 | P@200 |
-|---|---:|---:|
-| One epoch, original loss, LR 0.015, averaged prompts | 80.164 | 78.115 |
-| Same with alternative-class KD | 80.337 | 78.257 |
-| Add one-sided margin transfer | 79.681 | 77.643 |
+| Setting | LR | Epoch | mAP@200 | P@200 |
+|---|---:|---:|---:|---:|
+| Original loss, constant LR | .10 | 2 | 80.307 | 78.175 |
+| Original loss, decay after epoch 3 | .10 | 2 | 80.307 | 78.175 |
+| Alternatives from the same view | .10 | 2 | 80.038 | 77.883 |
+| Semantic residual | .10 | 2 | 80.580 | 78.476 |
+| Semantic residual with changed weights and temperatures | .075 | 2 | 80.161 | 78.255 |
+| Original loss, decay after epoch 3 | .05 | 2 | 80.382 | 78.364 |
+| Shared alternative classes (`pool3`) | .05 | 3 | 80.756 | 78.649 |
 
-Fast top-200 estimates, seed 42. `_avg` averages prompt weights over steps 301–899 of one epoch. The next sweep restores SGD momentum 0.9, LR 0.1 and five epochs. All sweeps keep the original domain KL and temperature 0.07, with weight 2. Additional losses use seen text only. Inspect `configs` and `results` for settings and per-class precision. `src.replay` re-encodes original images and runs the benchmark evaluator. Teacher cache, prompts, and dataset are excluded from Git.
+`results/replay32.json` records the original evaluator scores as `repo_map` and `repo_p`, prompt digests and fast top-200 diagnostics. All rows use one seed (42) and three prompt tokens per layer. The five-epoch controls differ from the manuscript result of 81.1 / 79.1. We have not isolated why. The matched .05 comparison gains 0.374 mAP and 0.286 P. This experiment alone cannot establish novelty or significance.
 
-## Semantic residual experiment
+## Where pooling fails
 
-`configs/kd_32sem.json` defines an extra training loss over the 103 alternatives to a seen class. Each score subtracts the candidate's background similarity estimated from other categories, excluding the query and candidate classes. The teacher weights these residuals using the opposite modality's category average. The student matches its own teacher view with a centered Huber loss. This keeps mismatched instances from directly supervising one another. `sem_cross=0` removes cross-view weighting and `sem_bg=0` disables background subtraction. Results are pending.
+Fast top-200 precision rises on 11 of 21 classes relative to `alt2`. The largest gains are rhinoceros (+8.31 points), skyscraper (+8.28) and mouse (+5.87). Seagull loses 6.89 points, door loses 6.46 and wheelchair loses 5.54. The count of queries with zero hits rises from 131 to 155. Among the top 200 results for each door sketch, 41,436 slots across all queries contain a window. Saw sketches retrieve swords in 30,455 slots. Aggregate gains can conceal worse results on ambiguous sketches.
 
-The `paper` control retains the original KD loss. The name denotes the loss, not an exact reproduction. The cached teacher uses nine visual tokens per layer, LR 0.03 and momentum 0.9. These match the manuscript. The five-epoch control uses three student tokens, SGD with LR 0.1, momentum 0.9, batch size 64 and weight decay 0.0001. The first screening runs used different SGD settings. `tail` and `pool` also decay the learning rate after epoch three. Do not attribute changes across schedules solely to the loss. The directory names preserve the original run IDs.
+## Reproduction
 
+Open [Sketchy_B32.ipynb](Sketchy_B32.ipynb) in Colab with an A100 80 GB. The default run uses `kd_32paper/pool`. Place the private teacher cache in `MyDrive/KD-SBIR-A100/zs_export.ckpt`. The notebook checks its SHA-256, downloads Sketchy via KaggleHub, saves the revision, configuration and prompt checkpoints to Drive, and re-encodes the selected student from raw images. Local unit test code is in `tests/`. All training and evaluation for this study run on Colab. No dataset, prompt weights or teacher weights are published.
 
-## How we select checkpoints
+Student training uses SGD with momentum .9, batch 64, weight decay .0001, and independent visual prompts at all 12 layers. The fixed teacher has nine tokens per layer and one pretraining epoch at LR .03. Domain distillation uses the original sketch-to-photo symmetric KL with weight 2 and temperature .07. Test retrieval only requires the prompted image encoder and cosine similarity.
 
-The main comparison uses individual end-of-epoch checkpoints. For each configuration, rank by the smaller of the two margins to the goals (mAP minus 82, precision minus 80), then by mAP. Both metrics must clear their respective goals on that same checkpoint. The averaged weights are a separate diagnostic. The two controls in `kd_32match` match the LR and decay schedules of `tail` / `sem` and `pool` respectively. The `sem2` setting changes several hyperparameters and is exploratory. Check `status` before using any log. A running log is incomplete.
+For each configuration we select an end-of-epoch checkpoint by maximizing `min(mAP - 82, P - 80)` in percentage points with mAP as tie-breaker. The `_avg` rows average weights from steps 301 through 899 for diagnostics. `kd_round*` logs are early one-epoch screens at momentum .95. Inspect `configs/` for per-run overrides and the `status` field in each log before using it.
 
-The five-epoch control reaches 80.30 / 78.17 at epoch 2 in the fast evaluation. The manuscript reports 81.1 / 79.1. We keep these distinct until the discrepancy is resolved. These runs are single-seed and cannot establish significance or novelty.
+## Modality losses
+
+* `pool` starts from modality-specific image-text distillation. Remove the true class, average the teacher logits over the 103 remaining categories for a sketch and a photo from its class, and match both students to the common distribution. Temperature .035 and relative weight .25. A pair shares a label, with no instance correspondence assumed.
+* `sem` subtracts average background affinity to each category before matching residual scores. Opposite-view class means weight the residuals. See `src/semantic.py`.
+* `ground` rotates centered text vectors towards the opposite-view class centroids, within each encoder's native feature space. Centroids are computed from the first training epoch using a frozen unprompted student and the cached teacher. The mean text component and class-specific residual length are preserved before normalization.

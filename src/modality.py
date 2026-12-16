@@ -46,7 +46,7 @@ def transfer_alternatives(student, teacher, labels, cfg):
                for s,t in zip([ss,sp],targets))
 
 
-def modality(features, cfg, labels=None):
+def modality(features, cfg, labels=None, grounding=None):
     photo, sketch, tp, ts, _, ss, sp, tts, ttp = features
     if cfg.get("off"):
         return photo.new_zeros((), dtype=torch.float32)
@@ -68,6 +68,11 @@ def modality(features, cfg, labels=None):
         mix = cfg.get("mix", 0.)
         sa = unit((1-mix)*A + mix*unit(other_a))
         tb = unit((1-mix)*B + mix*unit(other_ta))
+        if cfg.get('ground'):
+            opposite = 'ph' if name == 'sk' else 'sk'
+            vs, vt = grounding[opposite if cfg.get('opposite', True) else name]
+            sa = grounded_text(sa, vs, cfg['ground'])
+            tb = grounded_text(tb, vt, cfg['ground'])
         s, t = S @ sa.T, T @ tb.T
         students.append(s)
         teachers.append(t)
@@ -111,3 +116,33 @@ def margin_transfer(s, t, labels, cfg):
         desired = advantage.clamp(0., cfg.get('cap', .10))
     gap = s.gather(1, y) - s.gather(1, candidates)
     return (confidence * F.relu((desired-gap)/.04).square()).mean()
+
+@torch.no_grad()
+def build_grounding(model, pairs):
+    """Frozen seen-class visual directions, built from epoch one, without prompts."""
+    images_p, images_s, tp, ts, labels = pairs
+    labels = labels.flatten().long()
+    classes = len(model.classnames)
+    counts = torch.bincount(labels, minlength=classes)
+    if len(counts) != classes or not counts.all():
+        raise ValueError('Incomplete training class coverage')
+
+    def pool(x):
+        # Group via a small one-hot matrix for deterministic CUDA reduction.
+        return assignment @ unit(x) / counts[:, None]
+
+    assignment = F.one_hot(labels, classes).float().T.contiguous()
+    def visual(x):
+        return torch.cat([model.clip_model.encode_image(b) for b in x.flatten(0, 1).split(512)])
+
+    return {name: (pool(visual(images)), pool(teacher.flatten(0, 1)))
+            for name, images, teacher in [('ph', images_p, tp), ('sk', images_s, ts)]}
+
+
+def grounded_text(text, visual, strength):
+    """Rotate category directions while retaining the common text component."""
+    t = unit(text.detach())
+    center = t.mean(0, keepdim=True)
+    delta = t - center
+    v = unit(visual.detach() - visual.detach().mean(0, keepdim=True))
+    return unit(center + delta.norm(dim=1, keepdim=True) * unit(unit(delta).lerp(v, strength)))

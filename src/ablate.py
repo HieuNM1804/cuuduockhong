@@ -87,6 +87,11 @@ def run(work,out,configs):
     initial={k:x.clone() for k,x in model.named_parameters() if x.requires_grad}
     assert all('visual_prompt' in n for n in initial)
     pairs = cached_pairs(train, work/('pairs_'+digest[:8]+'.pt'))
+    grounding = None
+    if any(cfg.get('ground') for cfg in configs.values()):
+        from src.modality import build_grounding
+        model.eval()
+        grounding = build_grounding(model, pairs)
     args.momentum = .9
     args.lr = .1
     if (work/'val.pt').exists():
@@ -117,7 +122,7 @@ def run(work,out,configs):
             features=model(batch)
             photo,sketch,tp,ts=features[:4]
             dom=relational_kd_loss(sketch,photo,ts,tp,args.kd_temperature)
-            mod=modality(features,cfg,batch[-1])
+            mod=modality(features,cfg,batch[-1],grounding)
             loss=args.lambda_domain*dom+cfg.get("cm_weight",args.lambda_modality)*mod
             loss.backward()
             return torch.stack([dom.detach(),mod.detach()])
