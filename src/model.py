@@ -938,7 +938,7 @@ class ZS_SBIR(pl.LightningModule):
             workers,
             show_progress,
         )
-        
+
     def configure_optimizers(self):
         student_params = [
             parameter
@@ -971,7 +971,7 @@ class ZS_SBIR(pl.LightningModule):
             f"weight_decay={self.args.weight_decay}, "
             f"trainable_params={trainable:,}"
         )
-        
+
         scheduler = torch.optim.lr_scheduler.StepLR(
             optimizer=optimizer,
             step_size=5,
@@ -982,7 +982,7 @@ class ZS_SBIR(pl.LightningModule):
 
     def forward(self, data):
         return self.model(data)
-    
+
     def training_step(self, batch, batch_idx):
         features = self(batch)
         loss, loss_dict = loss_fn(self.args, features, labels=batch[-1])
@@ -1000,7 +1000,7 @@ class ZS_SBIR(pl.LightningModule):
                 prog_bar=True,
             )
         return loss
-    
+
     def validation_step(self, batch, batch_idx, dataloader_idx):
         image_tensor, label = batch
         if dataloader_idx == 0:

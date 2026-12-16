@@ -43,7 +43,7 @@ def seed_worker(_worker_id):
 
 def get_loaders(args):
     seed_everything(args.seed)
-    
+
     train_dataset = TrainDataset(args)
     val_sketch = ValidDataset(args, mode='sketch')
     val_photo = ValidDataset(args)

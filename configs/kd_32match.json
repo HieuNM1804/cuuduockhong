@@ -1,0 +1,16 @@
+{
+  "same": {
+    "base": true,
+    "lr": 0.1,
+    "decay": [
+      3
+    ]
+  },
+  "alt": {
+    "base": true,
+    "lr": 0.05,
+    "decay": [
+      3
+    ]
+  }
+}

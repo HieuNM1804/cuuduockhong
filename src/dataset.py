@@ -87,7 +87,7 @@ class TrainDataset(torch.utils.data.Dataset):
 
     def __len__(self):
         return len(self.all_sketches_path)
-        
+
     def __getitem__(self, sample_key):
         if isinstance(sample_key, tuple):
             epoch, index = sample_key
@@ -163,7 +163,7 @@ class ValidDataset(torch.utils.data.Dataset):
         image_tensor = self.transform(image)
 
         return image_tensor, self.unseen_classes.index(category)
-    
+
     def __len__(self):
         return len(self.paths)
 
