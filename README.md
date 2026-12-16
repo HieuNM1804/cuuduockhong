@@ -127,6 +127,19 @@ Patch scores measure affinity to seen-class text in the final visual block. The 
 
 The full set outperforms the training label alone. Adding patch supervision to `once3` lowers both aggregate scores.
 
+## AdamW controls
+
+With three prompts and 1.5 sketch weight, both .001 configurations peaked at epoch two. Both .0003 configurations peaked at epoch one. Adding the pooled alternatives term improved precision at .0003 by 0.136 points and reduced it at .001 by 0.046 points. All four runs stopped at the next evaluation.
+
+All 44 tests passed on Colab. See `results/kd_adamcheck32_replay.json` for raw-image verification.
+
+| Setting | Checkpoint | mAP@200 | P@200 | Zero hits |
+|---|---|---:|---:|---:|
+| .001 | adam2 | 80.288 | 78.232 | 141 |
+| .001 with alternatives | adampool2 | 80.329 | 78.185 | 162 |
+| .0003 | fine1 | 80.217 | 78.093 | 119 |
+| .0003 with alternatives | finepool1 | 80.319 | 78.229 | 132 |
+
 ## What is missing from the student
 
 `results/paired_pool.json` reports paired fast precision diagnostics. For `pool3`, disabling the sketch prompts reduces P from 78.65 to 55.48. Disabling the photo prompts gives 75.45. Both branches frozen give 33.84. The teacher has P at least .8 on 615 queries where `pool3` scores below .2. The largest teacher advantages by class occur on saw (+26.43), seagull (+25.12) and door (+24.87).

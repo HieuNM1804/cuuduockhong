@@ -1,0 +1,42 @@
+{
+  "adam": {
+    "sk_w": 1.5,
+    "epochs": 3,
+    "exact": true,
+    "early_stop": true,
+    "diagnostic_avg": false,
+    "optimizer": "adamw",
+    "lr": 0.001
+  },
+  "adampool": {
+    "sk_w": 1.5,
+    "epochs": 3,
+    "exact": true,
+    "early_stop": true,
+    "diagnostic_avg": false,
+    "optimizer": "adamw",
+    "lr": 0.001,
+    "tail": 0.25,
+    "adaptive": false
+  },
+  "fine": {
+    "sk_w": 1.5,
+    "epochs": 3,
+    "exact": true,
+    "early_stop": true,
+    "diagnostic_avg": false,
+    "optimizer": "adamw",
+    "lr": 0.0003
+  },
+  "finepool": {
+    "sk_w": 1.5,
+    "epochs": 3,
+    "exact": true,
+    "early_stop": true,
+    "diagnostic_avg": false,
+    "optimizer": "adamw",
+    "lr": 0.0003,
+    "tail": 0.25,
+    "adaptive": false
+  }
+}
