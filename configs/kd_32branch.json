@@ -1,0 +1,50 @@
+{
+  "photoequal": {
+    "lr": 0.05,
+    "sk_w": 1.5,
+    "epochs": 3,
+    "early_stop": true,
+    "diagnostic_avg": false,
+    "exact": true,
+    "tokens": 2,
+    "adaptive": false,
+    "tail": 0.25,
+    "ph": 0.02
+  },
+  "photomid": {
+    "lr": 0.05,
+    "sk_w": 1.5,
+    "epochs": 3,
+    "early_stop": true,
+    "diagnostic_avg": false,
+    "exact": true,
+    "tokens": 2,
+    "adaptive": false,
+    "tail": 0.25,
+    "ph": 0.05
+  },
+  "photoref": {
+    "lr": 0.05,
+    "sk_w": 1.5,
+    "epochs": 3,
+    "early_stop": true,
+    "diagnostic_avg": false,
+    "exact": true,
+    "tokens": 2,
+    "adaptive": false,
+    "ph": 0.05
+  },
+  "sketchsoft": {
+    "lr": 0.05,
+    "sk_w": 1.5,
+    "epochs": 3,
+    "early_stop": true,
+    "diagnostic_avg": false,
+    "exact": true,
+    "tokens": 2,
+    "adaptive": false,
+    "tail": 0.25,
+    "sk": 0.03,
+    "ph": 0.05
+  }
+}

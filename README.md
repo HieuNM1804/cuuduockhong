@@ -213,6 +213,19 @@ All 50 tests passed on Colab. See `results/kd_columnscheck32_replay.json` for ra
 | Paired columns only | colkd2 | 81.294 | 78.949 | 151 |
 | Independent columns and shared rows | unpaired2 | 81.121 | 78.830 | 156 |
 
+## Branch temperatures with two tokens
+
+Teacher and student share each branch temperature. The two middle rows form a paired comparison at photo temperature .05. The alternatives temperature is fixed at .035 with coefficient .25, and all runs use sketch weight 1.5.
+
+All 52 tests passed on Colab. See `results/kd_branchcheck32_replay.json` for raw-image verification.
+
+| Setting | Checkpoint | mAP@200 | P@200 | Zero hits |
+|---|---|---:|---:|---:|
+| Both .02 with alternatives | photoequal3 | 79.971 | 77.759 | 135 |
+| Sketch .02, photo .05 with alternatives | photomid2 | 80.862 | 78.624 | 143 |
+| Sketch .02, photo .05 without alternatives | photoref2 | 80.800 | 78.617 | 124 |
+| Sketch .03, photo .05 with alternatives | sketchsoft2 | 80.452 | 78.222 | 136 |
+
 ## What is missing from the student
 
 `results/paired_pool.json` reports paired fast precision diagnostics. For `pool3`, disabling the sketch prompts reduces P from 78.65 to 55.48. Disabling the photo prompts gives 75.45. Both branches frozen give 33.84. The teacher has P at least .8 on 615 queries where `pool3` scores below .2. The largest teacher advantages by class occur on saw (+26.43), seagull (+25.12) and door (+24.87).
