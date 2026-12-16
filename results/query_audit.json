@@ -1,0 +1,1695 @@
+{
+  "missing": [],
+  "queries": 12694,
+  "runs": {
+    "teacher": {
+      "all": {
+        "n": 12694,
+        "p": 0.9061351418495178,
+        "teacher_p": 0.9061351418495178,
+        "zero": 119,
+        "gap_sum": 0.0,
+        "missed": 0,
+        "flipped": 0,
+        "early": 229,
+        "late": 0,
+        "most_retrieved": {}
+      },
+      "classes": {
+        "bat": {
+          "n": 635,
+          "p": 0.6299999952316284,
+          "teacher_p": 0.6299999952316284,
+          "zero": 36,
+          "gap_sum": 0.0,
+          "missed": 0,
+          "flipped": 0,
+          "early": 48,
+          "late": 0,
+          "most_retrieved": {}
+        },
+        "cabin": {
+          "n": 546,
+          "p": 0.8972710371017456,
+          "teacher_p": 0.8972710371017456,
+          "zero": 2,
+          "gap_sum": 0.0,
+          "missed": 0,
+          "flipped": 0,
+          "early": 2,
+          "late": 0,
+          "most_retrieved": {}
+        },
+        "cow": {
+          "n": 728,
+          "p": 0.9435508847236633,
+          "teacher_p": 0.9435508847236633,
+          "zero": 5,
+          "gap_sum": 0.0,
+          "missed": 0,
+          "flipped": 0,
+          "early": 7,
+          "late": 0,
+          "most_retrieved": {}
+        },
+        "dolphin": {
+          "n": 590,
+          "p": 0.9692118167877197,
+          "teacher_p": 0.9692118167877197,
+          "zero": 6,
+          "gap_sum": 0.0,
+          "missed": 0,
+          "flipped": 0,
+          "early": 1,
+          "late": 0,
+          "most_retrieved": {}
+        },
+        "door": {
+          "n": 578,
+          "p": 0.7801470756530762,
+          "teacher_p": 0.7801470756530762,
+          "zero": 1,
+          "gap_sum": 0.0,
+          "missed": 0,
+          "flipped": 0,
+          "early": 11,
+          "late": 0,
+          "most_retrieved": {}
+        },
+        "giraffe": {
+          "n": 673,
+          "p": 0.9738186597824097,
+          "teacher_p": 0.9738186597824097,
+          "zero": 3,
+          "gap_sum": 0.0,
+          "missed": 0,
+          "flipped": 0,
+          "early": 6,
+          "late": 0,
+          "most_retrieved": {}
+        },
+        "helicopter": {
+          "n": 746,
+          "p": 0.9717292785644531,
+          "teacher_p": 0.9717292785644531,
+          "zero": 7,
+          "gap_sum": 0.0,
+          "missed": 0,
+          "flipped": 0,
+          "early": 1,
+          "late": 0,
+          "most_retrieved": {}
+        },
+        "mouse": {
+          "n": 670,
+          "p": 0.9283581972122192,
+          "teacher_p": 0.9283581972122192,
+          "zero": 8,
+          "gap_sum": 0.0,
+          "missed": 0,
+          "flipped": 0,
+          "early": 6,
+          "late": 0,
+          "most_retrieved": {}
+        },
+        "pear": {
+          "n": 575,
+          "p": 0.9861651659011841,
+          "teacher_p": 0.9861651659011841,
+          "zero": 0,
+          "gap_sum": 0.0,
+          "missed": 0,
+          "flipped": 0,
+          "early": 4,
+          "late": 0,
+          "most_retrieved": {}
+        },
+        "raccoon": {
+          "n": 735,
+          "p": 0.8227006793022156,
+          "teacher_p": 0.8227006793022156,
+          "zero": 18,
+          "gap_sum": 0.0,
+          "missed": 0,
+          "flipped": 0,
+          "early": 14,
+          "late": 0,
+          "most_retrieved": {}
+        },
+        "rhinoceros": {
+          "n": 556,
+          "p": 0.9775810241699219,
+          "teacher_p": 0.9775810241699219,
+          "zero": 2,
+          "gap_sum": 0.0,
+          "missed": 0,
+          "flipped": 0,
+          "early": 0,
+          "late": 0,
+          "most_retrieved": {}
+        },
+        "saw": {
+          "n": 532,
+          "p": 0.7562406063079834,
+          "teacher_p": 0.7562406063079834,
+          "zero": 4,
+          "gap_sum": 0.0,
+          "missed": 0,
+          "flipped": 0,
+          "early": 28,
+          "late": 0,
+          "most_retrieved": {}
+        },
+        "scissors": {
+          "n": 558,
+          "p": 0.9890681505203247,
+          "teacher_p": 0.9890681505203247,
+          "zero": 0,
+          "gap_sum": 0.0,
+          "missed": 0,
+          "flipped": 0,
+          "early": 4,
+          "late": 0,
+          "most_retrieved": {}
+        },
+        "seagull": {
+          "n": 666,
+          "p": 0.9028905034065247,
+          "teacher_p": 0.9028905034065247,
+          "zero": 13,
+          "gap_sum": 0.0,
+          "missed": 0,
+          "flipped": 0,
+          "early": 11,
+          "late": 0,
+          "most_retrieved": {}
+        },
+        "skyscraper": {
+          "n": 545,
+          "p": 0.9538348913192749,
+          "teacher_p": 0.9538348913192749,
+          "zero": 5,
+          "gap_sum": 0.0,
+          "missed": 0,
+          "flipped": 0,
+          "early": 1,
+          "late": 0,
+          "most_retrieved": {}
+        },
+        "songbird": {
+          "n": 529,
+          "p": 0.946559488773346,
+          "teacher_p": 0.946559488773346,
+          "zero": 5,
+          "gap_sum": 0.0,
+          "missed": 0,
+          "flipped": 0,
+          "early": 3,
+          "late": 0,
+          "most_retrieved": {}
+        },
+        "sword": {
+          "n": 605,
+          "p": 0.9591240286827087,
+          "teacher_p": 0.9591240286827087,
+          "zero": 2,
+          "gap_sum": 0.0,
+          "missed": 0,
+          "flipped": 0,
+          "early": 11,
+          "late": 0,
+          "most_retrieved": {}
+        },
+        "tree": {
+          "n": 533,
+          "p": 0.9399812817573547,
+          "teacher_p": 0.9399812817573547,
+          "zero": 0,
+          "gap_sum": 0.0,
+          "missed": 0,
+          "flipped": 0,
+          "early": 5,
+          "late": 0,
+          "most_retrieved": {}
+        },
+        "wheelchair": {
+          "n": 542,
+          "p": 0.9890221357345581,
+          "teacher_p": 0.9890221357345581,
+          "zero": 0,
+          "gap_sum": 0.0,
+          "missed": 0,
+          "flipped": 0,
+          "early": 0,
+          "late": 0,
+          "most_retrieved": {}
+        },
+        "windmill": {
+          "n": 598,
+          "p": 0.9889464974403381,
+          "teacher_p": 0.9889464974403381,
+          "zero": 1,
+          "gap_sum": 0.0,
+          "missed": 0,
+          "flipped": 0,
+          "early": 0,
+          "late": 0,
+          "most_retrieved": {}
+        },
+        "window": {
+          "n": 554,
+          "p": 0.7228609919548035,
+          "teacher_p": 0.7228609919548035,
+          "zero": 1,
+          "gap_sum": 0.0,
+          "missed": 0,
+          "flipped": 0,
+          "early": 66,
+          "late": 0,
+          "most_retrieved": {}
+        }
+      }
+    },
+    "ident3": {
+      "all": {
+        "n": 12694,
+        "p": 0.7904175519943237,
+        "teacher_p": 0.9061351418495178,
+        "zero": 152,
+        "gap_sum": 1468.920166015625,
+        "missed": 583,
+        "flipped": 108,
+        "early": 613,
+        "late": 345,
+        "most_retrieved": {
+          "bat": 18160,
+          "cow": 11548,
+          "helicopter": 11372
+        }
+      },
+      "classes": {
+        "bat": {
+          "n": 635,
+          "p": 0.6722676753997803,
+          "teacher_p": 0.6299999952316284,
+          "zero": 24,
+          "gap_sum": -26.840003967285156,
+          "missed": 33,
+          "flipped": 53,
+          "early": 47,
+          "late": 23,
+          "most_retrieved": {
+            "raccoon": 1422,
+            "helicopter": 619,
+            "songbird": 600
+          }
+        },
+        "cabin": {
+          "n": 546,
+          "p": 0.8966025710105896,
+          "teacher_p": 0.8972710371017456,
+          "zero": 1,
+          "gap_sum": 0.36499863862991333,
+          "missed": 4,
+          "flipped": 1,
+          "early": 9,
+          "late": 3,
+          "most_retrieved": {
+            "door": 250,
+            "skyscraper": 174,
+            "window": 174
+          }
+        },
+        "cow": {
+          "n": 728,
+          "p": 0.8299931287765503,
+          "teacher_p": 0.9435508847236633,
+          "zero": 6,
+          "gap_sum": 82.66999816894531,
+          "missed": 21,
+          "flipped": 7,
+          "early": 13,
+          "late": 10,
+          "most_retrieved": {
+            "rhinoceros": 1837,
+            "raccoon": 743,
+            "cow": 322
+          }
+        },
+        "dolphin": {
+          "n": 590,
+          "p": 0.87278813123703,
+          "teacher_p": 0.9692118167877197,
+          "zero": 10,
+          "gap_sum": 56.88999938964844,
+          "missed": 33,
+          "flipped": 2,
+          "early": 4,
+          "late": 27,
+          "most_retrieved": {
+            "seagull": 1894,
+            "raccoon": 1287,
+            "mouse": 1204
+          }
+        },
+        "door": {
+          "n": 578,
+          "p": 0.5985553860664368,
+          "teacher_p": 0.7801470756530762,
+          "zero": 0,
+          "gap_sum": 104.96000671386719,
+          "missed": 4,
+          "flipped": 0,
+          "early": 31,
+          "late": 2,
+          "most_retrieved": {
+            "skyscraper": 211,
+            "windmill": 164,
+            "window": 137
+          }
+        },
+        "giraffe": {
+          "n": 673,
+          "p": 0.826835036277771,
+          "teacher_p": 0.9738186597824097,
+          "zero": 13,
+          "gap_sum": 98.91999816894531,
+          "missed": 58,
+          "flipped": 0,
+          "early": 25,
+          "late": 39,
+          "most_retrieved": {
+            "cow": 5481,
+            "rhinoceros": 1524,
+            "helicopter": 939
+          }
+        },
+        "helicopter": {
+          "n": 746,
+          "p": 0.9266890287399292,
+          "teacher_p": 0.9717292785644531,
+          "zero": 7,
+          "gap_sum": 33.599998474121094,
+          "missed": 24,
+          "flipped": 6,
+          "early": 4,
+          "late": 13,
+          "most_retrieved": {
+            "bat": 1408,
+            "saw": 957,
+            "sword": 399
+          }
+        },
+        "mouse": {
+          "n": 670,
+          "p": 0.7812836170196533,
+          "teacher_p": 0.9283581972122192,
+          "zero": 11,
+          "gap_sum": 98.54000091552734,
+          "missed": 51,
+          "flipped": 4,
+          "early": 29,
+          "late": 24,
+          "most_retrieved": {
+            "bat": 2276,
+            "raccoon": 1342,
+            "dolphin": 1236
+          }
+        },
+        "pear": {
+          "n": 575,
+          "p": 0.9324957728385925,
+          "teacher_p": 0.9861651659011841,
+          "zero": 3,
+          "gap_sum": 30.85999870300293,
+          "missed": 14,
+          "flipped": 2,
+          "early": 12,
+          "late": 8,
+          "most_retrieved": {
+            "bat": 1113,
+            "dolphin": 499,
+            "seagull": 351
+          }
+        },
+        "raccoon": {
+          "n": 735,
+          "p": 0.7232788801193237,
+          "teacher_p": 0.8227006793022156,
+          "zero": 12,
+          "gap_sum": 73.07500457763672,
+          "missed": 33,
+          "flipped": 11,
+          "early": 28,
+          "late": 23,
+          "most_retrieved": {
+            "rhinoceros": 2266,
+            "cow": 1587,
+            "mouse": 849
+          }
+        },
+        "rhinoceros": {
+          "n": 556,
+          "p": 0.7858543395996094,
+          "teacher_p": 0.9775810241699219,
+          "zero": 2,
+          "gap_sum": 106.5999984741211,
+          "missed": 22,
+          "flipped": 2,
+          "early": 28,
+          "late": 11,
+          "most_retrieved": {
+            "cow": 2524,
+            "rhinoceros": 450,
+            "bat": 431
+          }
+        },
+        "saw": {
+          "n": 532,
+          "p": 0.49968984723091125,
+          "teacher_p": 0.7562406063079834,
+          "zero": 5,
+          "gap_sum": 136.48501586914062,
+          "missed": 21,
+          "flipped": 3,
+          "early": 126,
+          "late": 7,
+          "most_retrieved": {
+            "sword": 1533,
+            "scissors": 705,
+            "saw": 556
+          }
+        },
+        "scissors": {
+          "n": 558,
+          "p": 0.7881452441215515,
+          "teacher_p": 0.9890681505203247,
+          "zero": 2,
+          "gap_sum": 112.11499786376953,
+          "missed": 48,
+          "flipped": 1,
+          "early": 31,
+          "late": 17,
+          "most_retrieved": {
+            "helicopter": 2640,
+            "saw": 1898,
+            "bat": 1344
+          }
+        },
+        "seagull": {
+          "n": 666,
+          "p": 0.6336411237716675,
+          "teacher_p": 0.9028905034065247,
+          "zero": 22,
+          "gap_sum": 179.3199920654297,
+          "missed": 104,
+          "flipped": 6,
+          "early": 47,
+          "late": 59,
+          "most_retrieved": {
+            "bat": 7460,
+            "dolphin": 4155,
+            "songbird": 3618
+          }
+        },
+        "skyscraper": {
+          "n": 545,
+          "p": 0.8851284384727478,
+          "teacher_p": 0.9538348913192749,
+          "zero": 5,
+          "gap_sum": 37.44499969482422,
+          "missed": 17,
+          "flipped": 4,
+          "early": 12,
+          "late": 10,
+          "most_retrieved": {
+            "door": 1129,
+            "window": 683,
+            "windmill": 406
+          }
+        },
+        "songbird": {
+          "n": 529,
+          "p": 0.9121928215026855,
+          "teacher_p": 0.946559488773346,
+          "zero": 7,
+          "gap_sum": 18.17999839782715,
+          "missed": 6,
+          "flipped": 5,
+          "early": 1,
+          "late": 8,
+          "most_retrieved": {
+            "dolphin": 248,
+            "seagull": 239,
+            "bat": 207
+          }
+        },
+        "sword": {
+          "n": 605,
+          "p": 0.8015950918197632,
+          "teacher_p": 0.9591240286827087,
+          "zero": 2,
+          "gap_sum": 95.30500030517578,
+          "missed": 20,
+          "flipped": 0,
+          "early": 19,
+          "late": 10,
+          "most_retrieved": {
+            "helicopter": 1495,
+            "windmill": 601,
+            "saw": 592
+          }
+        },
+        "tree": {
+          "n": 533,
+          "p": 0.9171200394630432,
+          "teacher_p": 0.9399812817573547,
+          "zero": 1,
+          "gap_sum": 12.185001373291016,
+          "missed": 10,
+          "flipped": 0,
+          "early": 7,
+          "late": 7,
+          "most_retrieved": {
+            "windmill": 488,
+            "bat": 300,
+            "pear": 248
+          }
+        },
+        "wheelchair": {
+          "n": 542,
+          "p": 0.9070296287536621,
+          "teacher_p": 0.9890221357345581,
+          "zero": 3,
+          "gap_sum": 44.439998626708984,
+          "missed": 16,
+          "flipped": 0,
+          "early": 15,
+          "late": 9,
+          "most_retrieved": {
+            "saw": 967,
+            "windmill": 884,
+            "wheelchair": 266
+          }
+        },
+        "windmill": {
+          "n": 598,
+          "p": 0.840167224407196,
+          "teacher_p": 0.9889464974403381,
+          "zero": 15,
+          "gap_sum": 88.97000122070312,
+          "missed": 43,
+          "flipped": 1,
+          "early": 16,
+          "late": 30,
+          "most_retrieved": {
+            "helicopter": 3119,
+            "sword": 1957,
+            "saw": 1513
+          }
+        },
+        "window": {
+          "n": 554,
+          "p": 0.5697292685508728,
+          "teacher_p": 0.7228609919548035,
+          "zero": 1,
+          "gap_sum": 84.83499908447266,
+          "missed": 1,
+          "flipped": 0,
+          "early": 109,
+          "late": 5,
+          "most_retrieved": {
+            "skyscraper": 200
+          }
+        }
+      }
+    },
+    "twopool2": {
+      "all": {
+        "n": 12694,
+        "p": 0.7897018790245056,
+        "teacher_p": 0.9061351418495178,
+        "zero": 138,
+        "gap_sum": 1478.0048828125,
+        "missed": 582,
+        "flipped": 95,
+        "early": 689,
+        "late": 348,
+        "most_retrieved": {
+          "cow": 13008,
+          "bat": 12610,
+          "helicopter": 11430
+        }
+      },
+      "classes": {
+        "bat": {
+          "n": 635,
+          "p": 0.6393542885780334,
+          "teacher_p": 0.6299999952316284,
+          "zero": 20,
+          "gap_sum": -5.940001487731934,
+          "missed": 37,
+          "flipped": 40,
+          "early": 68,
+          "late": 23,
+          "most_retrieved": {
+            "saw": 964,
+            "seagull": 958,
+            "helicopter": 904
+          }
+        },
+        "cabin": {
+          "n": 546,
+          "p": 0.8931135535240173,
+          "teacher_p": 0.8972710371017456,
+          "zero": 2,
+          "gap_sum": 2.2699975967407227,
+          "missed": 8,
+          "flipped": 1,
+          "early": 1,
+          "late": 7,
+          "most_retrieved": {
+            "skyscraper": 620,
+            "door": 325,
+            "window": 144
+          }
+        },
+        "cow": {
+          "n": 728,
+          "p": 0.8184614777565002,
+          "teacher_p": 0.9435508847236633,
+          "zero": 5,
+          "gap_sum": 91.06500244140625,
+          "missed": 22,
+          "flipped": 7,
+          "early": 23,
+          "late": 12,
+          "most_retrieved": {
+            "rhinoceros": 1705,
+            "giraffe": 877,
+            "raccoon": 507
+          }
+        },
+        "dolphin": {
+          "n": 590,
+          "p": 0.8646101355552673,
+          "teacher_p": 0.9692118167877197,
+          "zero": 9,
+          "gap_sum": 61.714996337890625,
+          "missed": 40,
+          "flipped": 2,
+          "early": 8,
+          "late": 30,
+          "most_retrieved": {
+            "seagull": 3212,
+            "raccoon": 1487,
+            "mouse": 837
+          }
+        },
+        "door": {
+          "n": 578,
+          "p": 0.643892765045166,
+          "teacher_p": 0.7801470756530762,
+          "zero": 0,
+          "gap_sum": 78.7550048828125,
+          "missed": 5,
+          "flipped": 2,
+          "early": 32,
+          "late": 5,
+          "most_retrieved": {
+            "window": 210,
+            "skyscraper": 192,
+            "cabin": 188
+          }
+        },
+        "giraffe": {
+          "n": 673,
+          "p": 0.8288038969039917,
+          "teacher_p": 0.9738186597824097,
+          "zero": 12,
+          "gap_sum": 97.5949935913086,
+          "missed": 57,
+          "flipped": 0,
+          "early": 31,
+          "late": 31,
+          "most_retrieved": {
+            "cow": 5624,
+            "rhinoceros": 1449,
+            "helicopter": 718
+          }
+        },
+        "helicopter": {
+          "n": 746,
+          "p": 0.9418565630912781,
+          "teacher_p": 0.9717292785644531,
+          "zero": 2,
+          "gap_sum": 22.284997940063477,
+          "missed": 18,
+          "flipped": 7,
+          "early": 9,
+          "late": 10,
+          "most_retrieved": {
+            "saw": 828,
+            "sword": 423,
+            "windmill": 332
+          }
+        },
+        "mouse": {
+          "n": 670,
+          "p": 0.7098507285118103,
+          "teacher_p": 0.9283581972122192,
+          "zero": 20,
+          "gap_sum": 146.39999389648438,
+          "missed": 80,
+          "flipped": 2,
+          "early": 35,
+          "late": 38,
+          "most_retrieved": {
+            "bat": 3068,
+            "raccoon": 2272,
+            "rhinoceros": 1346
+          }
+        },
+        "pear": {
+          "n": 575,
+          "p": 0.9523826241493225,
+          "teacher_p": 0.9861651659011841,
+          "zero": 1,
+          "gap_sum": 19.424999237060547,
+          "missed": 10,
+          "flipped": 1,
+          "early": 7,
+          "late": 6,
+          "most_retrieved": {
+            "seagull": 651,
+            "bat": 516,
+            "dolphin": 406
+          }
+        },
+        "raccoon": {
+          "n": 735,
+          "p": 0.6766666769981384,
+          "teacher_p": 0.8227006793022156,
+          "zero": 16,
+          "gap_sum": 107.33500671386719,
+          "missed": 47,
+          "flipped": 7,
+          "early": 47,
+          "late": 24,
+          "most_retrieved": {
+            "rhinoceros": 3698,
+            "cow": 2267,
+            "bat": 756
+          }
+        },
+        "rhinoceros": {
+          "n": 556,
+          "p": 0.8244604468345642,
+          "teacher_p": 0.9775810241699219,
+          "zero": 1,
+          "gap_sum": 85.13499450683594,
+          "missed": 20,
+          "flipped": 2,
+          "early": 18,
+          "late": 8,
+          "most_retrieved": {
+            "cow": 2224,
+            "bat": 564,
+            "rhinoceros": 395
+          }
+        },
+        "saw": {
+          "n": 532,
+          "p": 0.502640962600708,
+          "teacher_p": 0.7562406063079834,
+          "zero": 4,
+          "gap_sum": 134.9149932861328,
+          "missed": 21,
+          "flipped": 4,
+          "early": 144,
+          "late": 8,
+          "most_retrieved": {
+            "sword": 1308,
+            "saw": 582,
+            "door": 567
+          }
+        },
+        "scissors": {
+          "n": 558,
+          "p": 0.8186649084091187,
+          "teacher_p": 0.9890681505203247,
+          "zero": 2,
+          "gap_sum": 95.08500671386719,
+          "missed": 44,
+          "flipped": 0,
+          "early": 28,
+          "late": 20,
+          "most_retrieved": {
+            "helicopter": 2719,
+            "saw": 1714,
+            "seagull": 1168
+          }
+        },
+        "seagull": {
+          "n": 666,
+          "p": 0.7217717170715332,
+          "teacher_p": 0.9028905034065247,
+          "zero": 12,
+          "gap_sum": 120.625,
+          "missed": 68,
+          "flipped": 13,
+          "early": 47,
+          "late": 48,
+          "most_retrieved": {
+            "bat": 3920,
+            "dolphin": 3234,
+            "helicopter": 1794
+          }
+        },
+        "skyscraper": {
+          "n": 545,
+          "p": 0.8739358186721802,
+          "teacher_p": 0.9538348913192749,
+          "zero": 10,
+          "gap_sum": 43.54499816894531,
+          "missed": 16,
+          "flipped": 2,
+          "early": 13,
+          "late": 15,
+          "most_retrieved": {
+            "door": 1103,
+            "window": 738,
+            "windmill": 559
+          }
+        },
+        "songbird": {
+          "n": 529,
+          "p": 0.8489224910736084,
+          "teacher_p": 0.946559488773346,
+          "zero": 7,
+          "gap_sum": 51.649993896484375,
+          "missed": 9,
+          "flipped": 2,
+          "early": 9,
+          "late": 15,
+          "most_retrieved": {
+            "seagull": 940,
+            "dolphin": 284,
+            "helicopter": 194
+          }
+        },
+        "sword": {
+          "n": 605,
+          "p": 0.8008925318717957,
+          "teacher_p": 0.9591240286827087,
+          "zero": 2,
+          "gap_sum": 95.72999572753906,
+          "missed": 22,
+          "flipped": 0,
+          "early": 15,
+          "late": 14,
+          "most_retrieved": {
+            "helicopter": 1646,
+            "scissors": 729,
+            "windmill": 543
+          }
+        },
+        "tree": {
+          "n": 533,
+          "p": 0.9135177731513977,
+          "teacher_p": 0.9399812817573547,
+          "zero": 1,
+          "gap_sum": 14.104999542236328,
+          "missed": 9,
+          "flipped": 0,
+          "early": 9,
+          "late": 7,
+          "most_retrieved": {
+            "windmill": 648,
+            "pear": 312,
+            "tree": 144
+          }
+        },
+        "wheelchair": {
+          "n": 542,
+          "p": 0.8823432326316833,
+          "teacher_p": 0.9890221357345581,
+          "zero": 3,
+          "gap_sum": 57.81999969482422,
+          "missed": 18,
+          "flipped": 0,
+          "early": 16,
+          "late": 2,
+          "most_retrieved": {
+            "saw": 1186,
+            "windmill": 1005,
+            "wheelchair": 324
+          }
+        },
+        "windmill": {
+          "n": 598,
+          "p": 0.9002090692520142,
+          "teacher_p": 0.9889464974403381,
+          "zero": 9,
+          "gap_sum": 53.06500244140625,
+          "missed": 29,
+          "flipped": 3,
+          "early": 10,
+          "late": 16,
+          "most_retrieved": {
+            "sword": 1688,
+            "helicopter": 1653,
+            "saw": 940
+          }
+        },
+        "window": {
+          "n": 554,
+          "p": 0.5325632691383362,
+          "teacher_p": 0.7228609919548035,
+          "zero": 0,
+          "gap_sum": 105.42500305175781,
+          "missed": 2,
+          "flipped": 0,
+          "early": 119,
+          "late": 9,
+          "most_retrieved": {
+            "skyscraper": 185,
+            "windmill": 79,
+            "helicopter": 25
+          }
+        }
+      }
+    },
+    "two2": {
+      "all": {
+        "n": 12694,
+        "p": 0.7887392640113831,
+        "teacher_p": 0.9061351418495178,
+        "zero": 147,
+        "gap_sum": 1490.2249755859375,
+        "missed": 580,
+        "flipped": 95,
+        "early": 681,
+        "late": 361,
+        "most_retrieved": {
+          "bat": 17162,
+          "cow": 13423,
+          "helicopter": 10224
+        }
+      },
+      "classes": {
+        "bat": {
+          "n": 635,
+          "p": 0.6788267493247986,
+          "teacher_p": 0.6299999952316284,
+          "zero": 19,
+          "gap_sum": -31.0049991607666,
+          "missed": 25,
+          "flipped": 50,
+          "early": 67,
+          "late": 21,
+          "most_retrieved": {
+            "helicopter": 733,
+            "seagull": 629,
+            "saw": 623
+          }
+        },
+        "cabin": {
+          "n": 546,
+          "p": 0.8597161173820496,
+          "teacher_p": 0.8972710371017456,
+          "zero": 2,
+          "gap_sum": 20.5049991607666,
+          "missed": 13,
+          "flipped": 1,
+          "early": 4,
+          "late": 10,
+          "most_retrieved": {
+            "door": 764,
+            "skyscraper": 673,
+            "window": 517
+          }
+        },
+        "cow": {
+          "n": 728,
+          "p": 0.8356799483299255,
+          "teacher_p": 0.9435508847236633,
+          "zero": 3,
+          "gap_sum": 78.52999877929688,
+          "missed": 19,
+          "flipped": 7,
+          "early": 19,
+          "late": 9,
+          "most_retrieved": {
+            "rhinoceros": 1366,
+            "giraffe": 858,
+            "bat": 465
+          }
+        },
+        "dolphin": {
+          "n": 590,
+          "p": 0.8505423069000244,
+          "teacher_p": 0.9692118167877197,
+          "zero": 10,
+          "gap_sum": 70.0149917602539,
+          "missed": 44,
+          "flipped": 1,
+          "early": 7,
+          "late": 36,
+          "most_retrieved": {
+            "seagull": 3136,
+            "raccoon": 1540,
+            "bat": 1232
+          }
+        },
+        "door": {
+          "n": 578,
+          "p": 0.6434774994850159,
+          "teacher_p": 0.7801470756530762,
+          "zero": 0,
+          "gap_sum": 78.9949951171875,
+          "missed": 5,
+          "flipped": 1,
+          "early": 25,
+          "late": 3,
+          "most_retrieved": {
+            "skyscraper": 332,
+            "window": 225,
+            "cabin": 150
+          }
+        },
+        "giraffe": {
+          "n": 673,
+          "p": 0.8307950496673584,
+          "teacher_p": 0.9738186597824097,
+          "zero": 12,
+          "gap_sum": 96.2550048828125,
+          "missed": 55,
+          "flipped": 0,
+          "early": 24,
+          "late": 30,
+          "most_retrieved": {
+            "cow": 5672,
+            "rhinoceros": 1611,
+            "giraffe": 689
+          }
+        },
+        "helicopter": {
+          "n": 746,
+          "p": 0.9466086626052856,
+          "teacher_p": 0.9717292785644531,
+          "zero": 2,
+          "gap_sum": 18.739999771118164,
+          "missed": 14,
+          "flipped": 6,
+          "early": 4,
+          "late": 10,
+          "most_retrieved": {
+            "saw": 699,
+            "sword": 381,
+            "windmill": 335
+          }
+        },
+        "mouse": {
+          "n": 670,
+          "p": 0.6995522379875183,
+          "teacher_p": 0.9283581972122192,
+          "zero": 18,
+          "gap_sum": 153.29998779296875,
+          "missed": 80,
+          "flipped": 2,
+          "early": 39,
+          "late": 42,
+          "most_retrieved": {
+            "bat": 3973,
+            "raccoon": 2643,
+            "rhinoceros": 1307
+          }
+        },
+        "pear": {
+          "n": 575,
+          "p": 0.9331130981445312,
+          "teacher_p": 0.9861651659011841,
+          "zero": 2,
+          "gap_sum": 30.5049991607666,
+          "missed": 12,
+          "flipped": 1,
+          "early": 14,
+          "late": 8,
+          "most_retrieved": {
+            "seagull": 992,
+            "bat": 761,
+            "dolphin": 188
+          }
+        },
+        "raccoon": {
+          "n": 735,
+          "p": 0.6772992610931396,
+          "teacher_p": 0.8227006793022156,
+          "zero": 23,
+          "gap_sum": 106.87000274658203,
+          "missed": 44,
+          "flipped": 7,
+          "early": 47,
+          "late": 21,
+          "most_retrieved": {
+            "rhinoceros": 3104,
+            "cow": 2337,
+            "bat": 1091
+          }
+        },
+        "rhinoceros": {
+          "n": 556,
+          "p": 0.8058183789253235,
+          "teacher_p": 0.9775810241699219,
+          "zero": 3,
+          "gap_sum": 95.5,
+          "missed": 20,
+          "flipped": 1,
+          "early": 21,
+          "late": 12,
+          "most_retrieved": {
+            "cow": 2678,
+            "rhinoceros": 360,
+            "bat": 315
+          }
+        },
+        "saw": {
+          "n": 532,
+          "p": 0.4789661467075348,
+          "teacher_p": 0.7562406063079834,
+          "zero": 3,
+          "gap_sum": 147.50999450683594,
+          "missed": 28,
+          "flipped": 3,
+          "early": 169,
+          "late": 10,
+          "most_retrieved": {
+            "sword": 1911,
+            "scissors": 868,
+            "saw": 728
+          }
+        },
+        "scissors": {
+          "n": 558,
+          "p": 0.8342920541763306,
+          "teacher_p": 0.9890681505203247,
+          "zero": 6,
+          "gap_sum": 86.36499786376953,
+          "missed": 42,
+          "flipped": 0,
+          "early": 19,
+          "late": 23,
+          "most_retrieved": {
+            "helicopter": 2256,
+            "saw": 1632,
+            "seagull": 987
+          }
+        },
+        "seagull": {
+          "n": 666,
+          "p": 0.693025529384613,
+          "teacher_p": 0.9028905034065247,
+          "zero": 16,
+          "gap_sum": 139.77000427246094,
+          "missed": 80,
+          "flipped": 9,
+          "early": 32,
+          "late": 58,
+          "most_retrieved": {
+            "bat": 6381,
+            "dolphin": 2866,
+            "helicopter": 1613
+          }
+        },
+        "skyscraper": {
+          "n": 545,
+          "p": 0.8755688071250916,
+          "teacher_p": 0.9538348913192749,
+          "zero": 5,
+          "gap_sum": 42.654998779296875,
+          "missed": 15,
+          "flipped": 2,
+          "early": 12,
+          "late": 15,
+          "most_retrieved": {
+            "door": 1229,
+            "window": 773,
+            "windmill": 348
+          }
+        },
+        "songbird": {
+          "n": 529,
+          "p": 0.8812569975852966,
+          "teacher_p": 0.946559488773346,
+          "zero": 8,
+          "gap_sum": 34.54500198364258,
+          "missed": 7,
+          "flipped": 2,
+          "early": 5,
+          "late": 7,
+          "most_retrieved": {
+            "seagull": 575,
+            "helicopter": 198,
+            "bat": 161
+          }
+        },
+        "sword": {
+          "n": 605,
+          "p": 0.8041074275970459,
+          "teacher_p": 0.9591240286827087,
+          "zero": 2,
+          "gap_sum": 93.78500366210938,
+          "missed": 24,
+          "flipped": 0,
+          "early": 30,
+          "late": 15,
+          "most_retrieved": {
+            "helicopter": 1734,
+            "scissors": 1049,
+            "saw": 539
+          }
+        },
+        "tree": {
+          "n": 533,
+          "p": 0.9082925915718079,
+          "teacher_p": 0.9399812817573547,
+          "zero": 3,
+          "gap_sum": 16.89000129699707,
+          "missed": 9,
+          "flipped": 0,
+          "early": 5,
+          "late": 6,
+          "most_retrieved": {
+            "windmill": 667,
+            "pear": 242,
+            "tree": 141
+          }
+        },
+        "wheelchair": {
+          "n": 542,
+          "p": 0.892601490020752,
+          "teacher_p": 0.9890221357345581,
+          "zero": 1,
+          "gap_sum": 52.2599983215332,
+          "missed": 15,
+          "flipped": 0,
+          "early": 16,
+          "late": 1,
+          "most_retrieved": {
+            "saw": 892,
+            "windmill": 860,
+            "wheelchair": 274
+          }
+        },
+        "windmill": {
+          "n": 598,
+          "p": 0.9016554355621338,
+          "teacher_p": 0.9889464974403381,
+          "zero": 9,
+          "gap_sum": 52.19999694824219,
+          "missed": 27,
+          "flipped": 2,
+          "early": 13,
+          "late": 15,
+          "most_retrieved": {
+            "helicopter": 1889,
+            "sword": 1260,
+            "saw": 729
+          }
+        },
+        "window": {
+          "n": 554,
+          "p": 0.5314621329307556,
+          "teacher_p": 0.7228609919548035,
+          "zero": 0,
+          "gap_sum": 106.03500366210938,
+          "missed": 2,
+          "flipped": 0,
+          "early": 109,
+          "late": 9,
+          "most_retrieved": {
+            "skyscraper": 194,
+            "windmill": 40,
+            "helicopter": 34
+          }
+        }
+      }
+    },
+    "colkd2": {
+      "all": {
+        "n": 12694,
+        "p": 0.7895162105560303,
+        "teacher_p": 0.9061351418495178,
+        "zero": 151,
+        "gap_sum": 1480.360107421875,
+        "missed": 594,
+        "flipped": 96,
+        "early": 636,
+        "late": 348,
+        "most_retrieved": {
+          "cow": 14564,
+          "bat": 13447,
+          "helicopter": 11140
+        }
+      },
+      "classes": {
+        "bat": {
+          "n": 635,
+          "p": 0.6401181221008301,
+          "teacher_p": 0.6299999952316284,
+          "zero": 22,
+          "gap_sum": -6.42500114440918,
+          "missed": 38,
+          "flipped": 43,
+          "early": 64,
+          "late": 18,
+          "most_retrieved": {
+            "helicopter": 914,
+            "seagull": 912,
+            "saw": 886
+          }
+        },
+        "cabin": {
+          "n": 546,
+          "p": 0.8751007318496704,
+          "teacher_p": 0.8972710371017456,
+          "zero": 2,
+          "gap_sum": 12.104997634887695,
+          "missed": 15,
+          "flipped": 0,
+          "early": 4,
+          "late": 9,
+          "most_retrieved": {
+            "door": 807,
+            "window": 657,
+            "skyscraper": 624
+          }
+        },
+        "cow": {
+          "n": 728,
+          "p": 0.8445398807525635,
+          "teacher_p": 0.9435508847236633,
+          "zero": 4,
+          "gap_sum": 72.08000183105469,
+          "missed": 19,
+          "flipped": 7,
+          "early": 14,
+          "late": 12,
+          "most_retrieved": {
+            "rhinoceros": 1176,
+            "giraffe": 889,
+            "raccoon": 511
+          }
+        },
+        "dolphin": {
+          "n": 590,
+          "p": 0.8477796912193298,
+          "teacher_p": 0.9692118167877197,
+          "zero": 12,
+          "gap_sum": 71.6449966430664,
+          "missed": 42,
+          "flipped": 1,
+          "early": 5,
+          "late": 33,
+          "most_retrieved": {
+            "seagull": 3343,
+            "raccoon": 1675,
+            "bat": 922
+          }
+        },
+        "door": {
+          "n": 578,
+          "p": 0.6255016922950745,
+          "teacher_p": 0.7801470756530762,
+          "zero": 0,
+          "gap_sum": 89.38499450683594,
+          "missed": 5,
+          "flipped": 2,
+          "early": 35,
+          "late": 6,
+          "most_retrieved": {
+            "skyscraper": 382,
+            "window": 354,
+            "door": 121
+          }
+        },
+        "giraffe": {
+          "n": 673,
+          "p": 0.822867751121521,
+          "teacher_p": 0.9738186597824097,
+          "zero": 11,
+          "gap_sum": 101.58999633789062,
+          "missed": 63,
+          "flipped": 0,
+          "early": 27,
+          "late": 30,
+          "most_retrieved": {
+            "cow": 6374,
+            "rhinoceros": 1569,
+            "giraffe": 820
+          }
+        },
+        "helicopter": {
+          "n": 746,
+          "p": 0.9394570589065552,
+          "teacher_p": 0.9717292785644531,
+          "zero": 5,
+          "gap_sum": 24.07499885559082,
+          "missed": 18,
+          "flipped": 5,
+          "early": 10,
+          "late": 10,
+          "most_retrieved": {
+            "saw": 764,
+            "seagull": 476,
+            "sword": 364
+          }
+        },
+        "mouse": {
+          "n": 670,
+          "p": 0.7249179482460022,
+          "teacher_p": 0.9283581972122192,
+          "zero": 22,
+          "gap_sum": 136.3050079345703,
+          "missed": 73,
+          "flipped": 2,
+          "early": 27,
+          "late": 35,
+          "most_retrieved": {
+            "bat": 3064,
+            "raccoon": 2039,
+            "rhinoceros": 1255
+          }
+        },
+        "pear": {
+          "n": 575,
+          "p": 0.9469739198684692,
+          "teacher_p": 0.9861651659011841,
+          "zero": 1,
+          "gap_sum": 22.53499984741211,
+          "missed": 12,
+          "flipped": 1,
+          "early": 9,
+          "late": 7,
+          "most_retrieved": {
+            "seagull": 998,
+            "bat": 547,
+            "mouse": 278
+          }
+        },
+        "raccoon": {
+          "n": 735,
+          "p": 0.6739727854728699,
+          "teacher_p": 0.8227006793022156,
+          "zero": 17,
+          "gap_sum": 109.31500244140625,
+          "missed": 43,
+          "flipped": 7,
+          "early": 48,
+          "late": 22,
+          "most_retrieved": {
+            "rhinoceros": 2988,
+            "cow": 2407,
+            "bat": 771
+          }
+        },
+        "rhinoceros": {
+          "n": 556,
+          "p": 0.7852517366409302,
+          "teacher_p": 0.9775810241699219,
+          "zero": 1,
+          "gap_sum": 106.93499755859375,
+          "missed": 22,
+          "flipped": 1,
+          "early": 33,
+          "late": 11,
+          "most_retrieved": {
+            "cow": 2874,
+            "bat": 472,
+            "rhinoceros": 405
+          }
+        },
+        "saw": {
+          "n": 532,
+          "p": 0.5196992754936218,
+          "teacher_p": 0.7562406063079834,
+          "zero": 3,
+          "gap_sum": 125.83999633789062,
+          "missed": 20,
+          "flipped": 4,
+          "early": 123,
+          "late": 9,
+          "most_retrieved": {
+            "sword": 1231,
+            "saw": 492,
+            "door": 463
+          }
+        },
+        "scissors": {
+          "n": 558,
+          "p": 0.7955107688903809,
+          "teacher_p": 0.9890681505203247,
+          "zero": 4,
+          "gap_sum": 108.00499725341797,
+          "missed": 48,
+          "flipped": 0,
+          "early": 35,
+          "late": 22,
+          "most_retrieved": {
+            "helicopter": 2284,
+            "saw": 2136,
+            "seagull": 1133
+          }
+        },
+        "seagull": {
+          "n": 666,
+          "p": 0.7203528881072998,
+          "teacher_p": 0.9028905034065247,
+          "zero": 14,
+          "gap_sum": 121.56999206542969,
+          "missed": 68,
+          "flipped": 16,
+          "early": 41,
+          "late": 43,
+          "most_retrieved": {
+            "bat": 4341,
+            "dolphin": 3109,
+            "helicopter": 1818
+          }
+        },
+        "skyscraper": {
+          "n": 545,
+          "p": 0.8671559691429138,
+          "teacher_p": 0.9538348913192749,
+          "zero": 10,
+          "gap_sum": 47.23999786376953,
+          "missed": 19,
+          "flipped": 2,
+          "early": 10,
+          "late": 19,
+          "most_retrieved": {
+            "door": 1458,
+            "window": 928,
+            "windmill": 555
+          }
+        },
+        "songbird": {
+          "n": 529,
+          "p": 0.8659546375274658,
+          "teacher_p": 0.946559488773346,
+          "zero": 7,
+          "gap_sum": 42.63999938964844,
+          "missed": 8,
+          "flipped": 2,
+          "early": 5,
+          "late": 9,
+          "most_retrieved": {
+            "seagull": 827,
+            "dolphin": 240,
+            "helicopter": 199
+          }
+        },
+        "sword": {
+          "n": 605,
+          "p": 0.8142974972724915,
+          "teacher_p": 0.9591240286827087,
+          "zero": 3,
+          "gap_sum": 87.62000274658203,
+          "missed": 23,
+          "flipped": 0,
+          "early": 20,
+          "late": 12,
+          "most_retrieved": {
+            "helicopter": 1908,
+            "saw": 560,
+            "scissors": 522
+          }
+        },
+        "tree": {
+          "n": 533,
+          "p": 0.9090524911880493,
+          "teacher_p": 0.9399812817573547,
+          "zero": 1,
+          "gap_sum": 16.485000610351562,
+          "missed": 10,
+          "flipped": 0,
+          "early": 10,
+          "late": 7,
+          "most_retrieved": {
+            "windmill": 568,
+            "pear": 312,
+            "tree": 170
+          }
+        },
+        "wheelchair": {
+          "n": 542,
+          "p": 0.8849261403083801,
+          "teacher_p": 0.9890221357345581,
+          "zero": 3,
+          "gap_sum": 56.41999816894531,
+          "missed": 16,
+          "flipped": 0,
+          "early": 19,
+          "late": 4,
+          "most_retrieved": {
+            "windmill": 982,
+            "saw": 845,
+            "cow": 292
+          }
+        },
+        "windmill": {
+          "n": 598,
+          "p": 0.9104849100112915,
+          "teacher_p": 0.9889464974403381,
+          "zero": 7,
+          "gap_sum": 46.920005798339844,
+          "missed": 31,
+          "flipped": 3,
+          "early": 8,
+          "late": 19,
+          "most_retrieved": {
+            "helicopter": 1731,
+            "sword": 1630,
+            "saw": 956
+          }
+        },
+        "window": {
+          "n": 554,
+          "p": 0.5638808012008667,
+          "teacher_p": 0.7228609919548035,
+          "zero": 2,
+          "gap_sum": 88.07499694824219,
+          "missed": 1,
+          "flipped": 0,
+          "early": 89,
+          "late": 11,
+          "most_retrieved": {
+            "skyscraper": 196,
+            "door": 4
+          }
+        }
+      }
+    }
+  }
+}

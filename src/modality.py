@@ -48,6 +48,20 @@ def transfer_alternatives(student, teacher, labels, cfg, images=None):
                for s,t in zip([ss,sp],targets))
 
 
+@torch.no_grad()
+def within_class_targets(teacher, labels, banks, retention):
+    """Transfer class confusions across domains, preserving individual evidence.
+
+    The order of the centers is sketch, photo. Each input score
+    matrix is in the same seen-class text coordinates as its own bank.
+    """
+    if not 0 <= retention <= 1:
+        raise ValueError('Expected retention in [0,1]')
+    mean = [table[labels] for table in banks]
+    common = (mean[0] + mean[1]) * .5
+    return [common + retention * (t - center) for t, center in zip(teacher, mean)]
+
+
 def modality(features, cfg, labels=None, grounding=None):
     photo, sketch, tp, ts, _, ss, sp, tts, ttp = features
     if cfg.get("off"):
@@ -109,6 +123,8 @@ def modality(features, cfg, labels=None, grounding=None):
         from src.semantic import semantic_loss
         result = result + cfg['semantic'] * semantic_loss(features, labels, cfg)
     if cfg.get('tail',0):
+        if 'within' in cfg:
+            teachers = within_class_targets(teachers,labels,grounding['centers'],cfg['within'])
         if 'neighbor_temp' in cfg:
             from src.conditional import neighbors
             teachers = neighbors(teachers,(ts,tp),labels,grounding['banks'],cfg)

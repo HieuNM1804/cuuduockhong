@@ -226,6 +226,44 @@ All 52 tests passed on Colab. See `results/kd_branchcheck32_replay.json` for raw
 | Sketch .02, photo .05 without alternatives | photoref2 | 80.800 | 78.617 | 124 |
 | Sketch .03, photo .05 with alternatives | sketchsoft2 | 80.452 | 78.222 | 136 |
 
+## Sharing one of two prompt tokens
+
+Project the first token of each branch onto a common vector after each SGD step. Both branches keep a private second token. Independent comparisons are `two2` and `twopool2`. The last six tied blocks leave 32,256 free parameters. Tying all twelve leaves 27,648. LR .05, sketch coefficient 1.5.
+
+All 54 tests passed on Colab. See `results/kd_tiedcheck32_replay.json` for raw-image verification.
+
+| Setting | Checkpoint | mAP@200 | P@200 | Zero hits |
+|---|---|---:|---:|---:|
+| Late six with alternatives | tiedpool2 | 79.704 | 77.613 | 148 |
+| Late six without alternatives | tiedref2 | 79.222 | 77.097 | 131 |
+| All twelve with alternatives | tiedall2 | 80.439 | 78.408 | 151 |
+
+## Class means and instance residuals
+
+Each seen category has one mean teacher logit vector per modality. The target uses their midpoint plus a fraction of the individual example deviation from its own modality mean. We drop the true class before normalization. This keeps each example independent of its random same-class partner in the added term. Compare with `twopool2` and `two2`.
+
+All 54 tests passed on Colab. See `results/kd_withincheck32_replay.json` for raw-image verification.
+
+| Setting | Checkpoint | mAP@200 | P@200 | Zero hits |
+|---|---|---:|---:|---:|
+| Full residual | ownres2 | 81.099 | 78.802 | 137 |
+| Half residual | halfres2 | 81.200 | 78.873 | 140 |
+| Class mean only | meanres2 | 81.134 | 78.910 | 153 |
+
+## Paired failure analysis on the unseen queries
+
+`src/failure_audit.py` compares the same 12,694 sketches against the same 12,552 photos. Diagnostics use fast cosine ranking. The official metrics remain those of the raw-image replays. A miss means the teacher reaches P@200 of at least .80 and the student falls below .20. A reversal swaps the conditions. A shallow match means rank one is correct while fewer than 100 of the top 200 are correct.
+
+| Checkpoint | Misses | Reversals | Shallow matches | First hit after 20 when teacher hits at 1 |
+|---|---:|---:|---:|---:|
+| teacher | 0 | 0 | 229 | 0 |
+| ident3 | 583 | 108 | 613 | 345 |
+| twopool2 | 582 | 95 | 689 | 348 |
+| two2 | 580 | 95 | 681 | 361 |
+| colkd2 | 594 | 96 | 636 | 348 |
+
+In `ident3`, 104 of the 583 misses are seagulls. For `twopool2` the count drops to 68 while mouse misses rise from 51 to 80. The biggest cumulative teacher advantages for `ident3` are seagull, saw and scissors. The two-token configuration still struggles with broad coverage of the top 200. Class-level data are in `results/query_audit.json`. The failure counts overlap and should not be added.
+
 ## What is missing from the student
 
 `results/paired_pool.json` reports paired fast precision diagnostics. For `pool3`, disabling the sketch prompts reduces P from 78.65 to 55.48. Disabling the photo prompts gives 75.45. Both branches frozen give 33.84. The teacher has P at least .8 on 615 queries where `pool3` scores below .2. The largest teacher advantages by class occur on saw (+26.43), seagull (+25.12) and door (+24.87).

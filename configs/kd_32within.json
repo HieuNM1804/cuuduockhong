@@ -1,0 +1,41 @@
+{
+  "ownres": {
+    "lr": 0.05,
+    "sk_w": 1.5,
+    "epochs": 3,
+    "early_stop": true,
+    "diagnostic_avg": false,
+    "exact": true,
+    "tokens": 2,
+    "adaptive": false,
+    "cross_weight": 0.0,
+    "tail": 0.25,
+    "within": 1.0
+  },
+  "halfres": {
+    "lr": 0.05,
+    "sk_w": 1.5,
+    "epochs": 3,
+    "early_stop": true,
+    "diagnostic_avg": false,
+    "exact": true,
+    "tokens": 2,
+    "adaptive": false,
+    "cross_weight": 0.0,
+    "tail": 0.25,
+    "within": 0.5
+  },
+  "meanres": {
+    "lr": 0.05,
+    "sk_w": 1.5,
+    "epochs": 3,
+    "early_stop": true,
+    "diagnostic_avg": false,
+    "exact": true,
+    "tokens": 2,
+    "adaptive": false,
+    "cross_weight": 0.0,
+    "tail": 0.25,
+    "within": 0.0
+  }
+}

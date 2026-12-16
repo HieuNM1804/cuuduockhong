@@ -73,6 +73,25 @@ def joint_score(score):
     return min(m-.82, p-.80), m
 
 
+def shared_tokens(model, depth):
+    """Select corresponding first prompt rows in the final depth blocks."""
+    p = model.photo_visual_prompt
+    q = model.sketch_visual_prompt
+    layers = list(zip([p.ctx, *p.compound_prompts], [q.ctx, *q.compound_prompts]))
+    if not 0 <= depth <= len(layers):
+        raise ValueError('Invalid number of tied blocks')
+    return [(x[0], y[0]) for x, y in layers[len(layers)-depth:]]
+
+
+@torch.no_grad()
+def tie_tokens(pairs, initial=False):
+    """Project equal-rate SGD onto shared rows. Preserve variance at reset."""
+    for p, q in pairs:
+        shared = (p + q) * (2 ** -.5 if initial else .5)
+        p.copy_(shared)
+        q.copy_(shared)
+
+
 def run(work,out,configs):
     started=time.time()
     cache=work/'teacher.ckpt'
@@ -107,6 +126,17 @@ def run(work,out,configs):
         if grounding is None:
             grounding = {}
         grounding['gallery'] = seen_gallery(train.dataset)
+    if any('within' in cfg for cfg in configs.values()):
+        from src.conditional import reference_sets
+        banks = reference_sets(train.dataset, model.get_teacher_text_features())
+        if grounding is None:
+            grounding = {}
+        centers = []
+        for _, ids, logits in reversed(banks):
+            masks = F.one_hot(ids, num_classes=logits.size(1)).float().T
+            centers.append((masks @ logits.float()) / masks.sum(1, keepdim=True))
+        grounding['centers'] = centers
+        del banks, masks, logits, ids, _
     if any('neighbor_temp' in cfg for cfg in configs.values()):
         from src.conditional import reference_sets
         if grounding is None:
@@ -155,6 +185,11 @@ def run(work,out,configs):
             for k,x in model.named_parameters():
                 if k in initial: x.copy_(initial[k])
         model.train()
+        tied = shared_tokens(model, cfg.get('tied_depth', 0))
+        if tied:
+            if 'photo_lr' in cfg or cfg.get('optimizer','sgd') != 'sgd':
+                raise ValueError('Tied prompts use common-rate SGD')
+            tie_tokens(tied, initial=True)
         groups = params
         if 'photo_lr' in cfg:
             groups = [dict(params=list(model.photo_visual_prompt.parameters()),lr=cfg['photo_lr']),
@@ -240,10 +275,16 @@ def run(work,out,configs):
                     graph.replay()
                     stats = captured.clone()
                 optimizer.step()
+                if tied:
+                    tie_tokens(tied)
                 losses.append(stats)
                 if cfg.get("diagnostic_avg",True) and j>=cfg.get("start",300):
                     with torch.no_grad():torch._foreach_lerp_(running,params,1./(j+1-cfg.get("start",300)))
             live=[x.detach().clone() for x in params]
+            if tied:
+                assert all(torch.equal(p, q) for p, q in tied)
+                results.setdefault('effective_trainable', {})[key] = (
+                    results['trainable'] - sum(p.numel() for p, _ in tied))
             name=key+str(epoch+1)
             avg=torch.stack(losses).mean(0).tolist()
             assert all(torch.isfinite(p).all() for p in params)
