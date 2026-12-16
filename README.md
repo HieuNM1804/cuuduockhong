@@ -2,6 +2,8 @@
 
 The joint target is 82 mAP@200 and 80 P@200 from one student. The experiments use all 21 unseen classes to tune hyperparameters and select checkpoints. Scores are exploratory and test-selected. No unseen labels enter the training loss. A final claim of generalization needs independent evaluation.
 
+[Verified checkpoint leaderboard](LEADERBOARD.md) lists the raw-image replay scores, configuration files and checkpoint digests. Rebuild it with `python leaderboard.py`.
+
 ## Original-image study
 
 The best joint score from raw-image replay so far is **81.302 mAP@200 and 79.040 P@200** for `ident3` on the same checkpoint. See `results/ident_replay.json` for its SHA-256 and errors. It has 152 queries with zero correct results. The original paper reports 81.1 and 79.1. This checkpoint falls short of both the joint target and the paper's precision.
@@ -263,6 +265,8 @@ All 54 tests passed on Colab. See `results/kd_withincheck32_replay.json` for raw
 | colkd2 | 594 | 96 | 636 | 348 |
 
 In `ident3`, 104 of the 583 misses are seagulls. For `twopool2` the count drops to 68 while mouse misses rise from 51 to 80. The biggest cumulative teacher advantages for `ident3` are seagull, saw and scissors. The two-token configuration still struggles with broad coverage of the top 200. Class-level data are in `results/query_audit.json`. The failure counts overlap and should not be added.
+
+Across the 1,038 sketches where `twopool2` has P@200 below .20, `colkd2` also falls below .20 on 937 and `ident3` on 772. Only 34 of the 1,038 reach .80 with `ident3`. In `results/paired_comparison.json`, rows denote the sketch checkpoint and columns denote the photo checkpoint. Off-diagonal combinations are diagnostics only. They do not enter checkpoint selection.
 
 ## What is missing from the student
 
