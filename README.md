@@ -201,6 +201,18 @@ All 50 tests passed on Colab. See `results/kd_fourcheck32_replay.json` for raw-i
 | With alternatives | fourpool3 | 80.354 | 78.065 | 171 |
 | Full-class text only | four2 | 80.162 | 77.990 | 143 |
 
+## Text-to-image rankings with category-paired teacher scores
+
+In each text column we mask images of that category, then normalize over the remaining batch. Paired targets combine teacher logits from a sketch and a photo sampled independently within a category. The independent target is the earlier column ranking control at the new temperature .035 and two tokens. Row targets use the shared alternatives loss. All added terms have coefficient .25. The matching row-only baseline is `twopool2`.
+
+All 50 tests passed on Colab. See `results/kd_columnscheck32_replay.json` for raw-image verification.
+
+| Setting | Checkpoint | mAP@200 | P@200 | Zero hits |
+|---|---|---:|---:|---:|
+| Paired columns and rows | dualkd2 | 80.842 | 78.590 | 143 |
+| Paired columns only | colkd2 | 81.294 | 78.949 | 151 |
+| Independent columns and shared rows | unpaired2 | 81.121 | 78.830 | 156 |
+
 ## What is missing from the student
 
 `results/paired_pool.json` reports paired fast precision diagnostics. For `pool3`, disabling the sketch prompts reduces P from 78.65 to 55.48. Disabling the photo prompts gives 75.45. Both branches frozen give 33.84. The teacher has P at least .8 on 615 queries where `pool3` scores below .2. The largest teacher advantages by class occur on saw (+26.43), seagull (+25.12) and door (+24.87).

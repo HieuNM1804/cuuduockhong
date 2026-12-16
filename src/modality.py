@@ -52,7 +52,7 @@ def modality(features, cfg, labels=None, grounding=None):
     photo, sketch, tp, ts, _, ss, sp, tts, ttp = features
     if cfg.get("off"):
         return photo.new_zeros((), dtype=torch.float32)
-    if cfg.get('margin') or cfg.get('tail') or cfg.get('rank'):
+    if any(cfg.get(k) for k in ('margin', 'tail', 'rank', 'columns')):
         if labels is None or cfg.get('base'):
             raise ValueError('Additional distillation requires labels and the configurable branch.')
     terms, students, teachers = [], [], []
@@ -100,6 +100,9 @@ def modality(features, cfg, labels=None, grounding=None):
         loss = divergence(s/temp, target, cfg.get("kl","sym"))
         terms.append(scale*loss)
     result = sum(terms)
+    if cfg.get('columns'):
+        from src.columns import text_retrieval
+        result = result + cfg['columns'] * text_retrieval(students, teachers, labels, cfg)
     if cfg.get('rank'):
         result = result + cfg['rank'] * concept_ranking(students,teachers,labels,cfg)
     if cfg.get('semantic'):
