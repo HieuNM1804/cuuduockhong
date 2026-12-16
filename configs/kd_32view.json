@@ -1,0 +1,30 @@
+{
+  "shift": {
+    "lr": 0.05,
+    "tail": 0.25,
+    "adaptive": false,
+    "view": "shift",
+    "view_weight": 0.5,
+    "epochs": 3,
+    "exact": true
+  },
+  "mirror": {
+    "lr": 0.05,
+    "tail": 0.25,
+    "adaptive": false,
+    "view": "mirror",
+    "view_weight": 0.5,
+    "epochs": 3,
+    "exact": true
+  },
+  "shiftalt": {
+    "lr": 0.05,
+    "tail": 0.25,
+    "adaptive": false,
+    "view": "shift",
+    "view_target": "alternatives",
+    "view_weight": 0.5,
+    "epochs": 3,
+    "exact": true
+  }
+}

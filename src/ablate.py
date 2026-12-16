@@ -127,6 +127,11 @@ def run(work,out,configs):
             photo,sketch,tp,ts=features[:4]
             dom=relational_kd_loss(sketch,photo,ts,tp,args.kd_temperature)
             mod=modality(features,cfg,batch[-1],grounding)
+            if cfg.get('view'):
+                # The original sketch and photo are always used for domain KD.
+                from src.modality import sketch_view, view_loss
+                alt = model.encode_student_image(sketch_view(batch[1], cfg['view']), 'sketch')
+                mod = mod + cfg.get('view_weight', .5) * view_loss(alt, features, batch[-1], cfg)
             if cfg.get('transport'):
                 mod = mod + cfg['transport'] * transport_loss(features, fit, cfg.get('residual', True))
             loss=args.lambda_domain*dom+cfg.get("cm_weight",args.lambda_modality)*mod

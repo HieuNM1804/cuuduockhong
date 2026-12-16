@@ -2,6 +2,20 @@
 
 The joint target is 82 mAP@200 and 80 P@200 from one student. The experiments use all 21 unseen classes to tune hyperparameters and select checkpoints. Scores are exploratory and test-selected. No unseen labels enter the training loss. A final claim of generalization needs independent evaluation.
 
+## Distillation with a second sketch view
+
+The strongest joint score to date is **81.049 mAP@200 and 78.965 P@200** on the same `mirror2` checkpoint. `shift2` has higher mAP but lower P. These are raw-image replay scores on Colab from `results/kd_pair32_replay.json`. All 30 unit tests passed in that run.
+
+| Student extra view | Target | Epoch | mAP@200 | P@200 | Zero hits |
+|---|---|---:|---:|---:|---:|
+| Mirrored sketch | Clean sketch teacher | 2 | 81.049 | 78.965 | 164 |
+| Integer shift over one patch | Clean sketch teacher | 2 | 81.124 | 78.941 | 165 |
+| Integer shift over one patch | Shared alternatives | 2 | 80.568 | 78.439 | 171 |
+
+Only the student sketch branch sees an additional view during training. We match its affinities over the 104 seen text descriptions to the cached teacher distribution of the unmodified sketch. The extra term has coefficient .5 inside the modality loss. The clean pair still drives the original domain loss. This tests invariance to orientation or displacement with no inference changes. Additional ablations are needed to isolate augmentation from the effect of increasing the sketch loss weight.
+
+`results/paired_pool.json` reports paired fast precision diagnostics. For `pool3`, disabling the sketch prompts reduces P from 78.65 to 55.48. Disabling the photo prompts gives 75.45. Both branches frozen give 33.84. The teacher has P at least .8 on 615 queries where `pool3` scores below .2. The largest teacher advantages by class occur on saw (+26.43), seagull (+25.12) and door (+24.87). The mirrored view still leaves more queries with zero hits than `pool3`.
+
 ## Raw-image replay on Colab A100
 
 | Setting | LR | Epoch | mAP@200 | P@200 |
@@ -22,7 +36,7 @@ Fast top-200 precision rises on 11 of 21 classes relative to `alt2`. The largest
 
 ## Reproduction
 
-Open [Sketchy_B32.ipynb](Sketchy_B32.ipynb) in Colab with an A100 80 GB. The default run uses `kd_32paper/pool`. Place the private teacher cache in `MyDrive/KD-SBIR-A100/zs_export.ckpt`. The notebook checks its SHA-256, downloads Sketchy via KaggleHub, saves the revision, configuration and prompt checkpoints to Drive, and re-encodes the selected student from raw images. Local unit test code is in `tests/`. All training and evaluation for this study run on Colab. No dataset, prompt weights or teacher weights are published.
+Open [Sketchy_B32.ipynb](Sketchy_B32.ipynb) in Colab with an A100 80 GB. The default run uses `kd_32view/mirror`. Place the private teacher cache in `MyDrive/KD-SBIR-A100/zs_export.ckpt`. The notebook checks its SHA-256, downloads Sketchy via KaggleHub, saves the revision, configuration and prompt checkpoints to Drive, and re-encodes the selected student from raw images. Local unit test code is in `tests/`. All training and evaluation for this study run on Colab. No dataset, prompt weights or teacher weights are published.
 
 Student training uses SGD with momentum .9, batch 64, weight decay .0001, and independent visual prompts at all 12 layers. The fixed teacher has nine tokens per layer and one pretraining epoch at LR .03. Domain distillation uses the original sketch-to-photo symmetric KL with weight 2 and temperature .07. Test retrieval only requires the prompted image encoder and cosine similarity.
 

@@ -164,3 +164,50 @@ def concept_ranking(student, teacher, labels, cfg):
     def logits(x):
         return (x.float().T / temp).masked_fill(omit, -1e4)
     return sum(divergence(logits(x), logits(y)) for x, y in zip(student, teacher))
+
+
+def sketch_view(sketch, view):
+    """A second training view. Use the white canvas as the padding value."""
+    if view == 'identity':
+        return sketch
+    if view == 'mirror':
+        return sketch.flip(-1)
+    if view in ('orbit', 'scale'):
+        b,c,h,w = sketch.shape
+        # Reflect, translate up to half a patch, optionally vary ink scale.
+        reflection = torch.randint(0,2,(b,1,1),device=sketch.device)*2-1
+        if view == 'orbit':
+            flip = torch.where((reflection>0)[:,None],sketch,sketch.flip(-1))
+            return sketch_view(flip, 'shift')
+        size = torch.empty(b,1,1,device=sketch.device).uniform_(.8,1.1)
+        dx,dy = torch.empty(2,b,1,1,device=sketch.device).uniform_(-16,16)
+        y = (torch.arange(h,device=sketch.device)[None,:,None]-(h-1)/2+dy) / size
+        x = reflection*(torch.arange(w,device=sketch.device)[None,None,:]-(w-1)/2+dx) / size
+        grid = torch.stack(torch.broadcast_tensors(2*x/w,2*y/h),dim=-1)
+        white = sketch.amax((-2,-1),keepdim=True)
+        return (F.grid_sample((sketch-white).float(),grid,align_corners=False)+white).to(sketch)
+    if view != 'shift':
+        raise ValueError('Unknown training view')
+    b, _, h, w = sketch.shape
+    # ViT-B/32 has non-overlapping patches. Vary the phase within one patch.
+    tx, ty = torch.randint(-16,16,(2,b,1,1),device=sketch.device)
+    y = torch.arange(h,device=sketch.device)[None,:,None] + ty
+    x = torch.arange(w,device=sketch.device)[None,None,:] + tx
+    valid = (x >= 0) & (x < w) & (y >= 0) & (y < h)
+    addr = (y.clamp(0,h-1)*w + x.clamp(0,w-1)).flatten(1)
+    shifted = sketch.flatten(2).gather(2,addr[:,None].expand(-1,3,-1)).view_as(sketch)
+    return torch.where(valid[:,None],shifted,sketch.amax((-2,-1),keepdim=True))
+
+
+def view_loss(alt, features, labels, cfg):
+    """Transfer clean teacher semantics to a transformed student sketch."""
+    _, _, tp, ts, _, ss, _, tts, ttp = features
+    s = unit(alt) @ unit(ss.detach()).T
+    t = unit(ts.detach()) @ unit(tts.detach()).T
+    if cfg.get('view_target') == 'alternatives':
+        p = unit(tp.detach()) @ unit(ttp.detach()).T
+        cols = torch.arange(t.size(1)-1, device=s.device)[None]
+        cols = cols + (cols >= labels[:,None]).long()
+        temp = cfg.get('tail_temp', .035)
+        return divergence(s.gather(1,cols)/temp, ((t+p)*.5).gather(1,cols)/temp)
+    return divergence(s/cfg.get('sk',.02),t/cfg.get('sk_t',.02))
