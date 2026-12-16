@@ -1,0 +1,38 @@
+{
+  "uniform": {
+    "lr": 0.05,
+    "sk_w": 1.5,
+    "adaptive": false,
+    "tail": 0.25,
+    "cross_weight": 0.0,
+    "epochs": 3,
+    "exact": true,
+    "early_stop": true,
+    "diagnostic_avg": false,
+    "neighbor_temp": 0.0
+  },
+  "neigh": {
+    "lr": 0.05,
+    "sk_w": 1.5,
+    "adaptive": false,
+    "tail": 0.25,
+    "cross_weight": 0.0,
+    "epochs": 3,
+    "exact": true,
+    "early_stop": true,
+    "diagnostic_avg": false,
+    "neighbor_temp": 0.03
+  },
+  "nearest": {
+    "lr": 0.05,
+    "sk_w": 1.5,
+    "adaptive": false,
+    "tail": 0.25,
+    "cross_weight": 0.0,
+    "epochs": 3,
+    "exact": true,
+    "early_stop": true,
+    "diagnostic_avg": false,
+    "neighbor_temp": 0.01
+  }
+}

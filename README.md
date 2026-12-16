@@ -90,6 +90,18 @@ Swapping tokens stopped after the second epoch because its score declined. None 
 
 Both configurations with propagation peaked in epoch one and stopped after the next evaluation. The readout alone improved through epoch three but remained below the matched `once3` control.
 
+## Conditional transfer within a class
+
+Each image receives a text target averaged with the opposite modality over examples of the same training class. All teacher similarities are computed from cached features. The same 42 tests and original image replay passed on Colab. See `results/kd_neighborcheck32_replay.json`.
+
+| Weights for the other modality | Checkpoint | mAP@200 | P@200 | Zero hits |
+|---|---|---:|---:|---:|
+| Uniform | uniform3 | 80.952 | 78.690 | 163 |
+| Similarity, T=.03 | neigh3 | 80.748 | 78.534 | 175 |
+| Similarity, T=.01 | nearest3 | 80.923 | 78.758 | 159 |
+
+The sharp conditional target increases P by 0.068 but reduces mAP by 0.030 relative to a class average. This is insufficient evidence to favor matching nearby instances.
+
 ## What is missing from the student
 
 `results/paired_pool.json` reports paired fast precision diagnostics. For `pool3`, disabling the sketch prompts reduces P from 78.65 to 55.48. Disabling the photo prompts gives 75.45. Both branches frozen give 33.84. The teacher has P at least .8 on 615 queries where `pool3` scores below .2. The largest teacher advantages by class occur on saw (+26.43), seagull (+25.12) and door (+24.87).
