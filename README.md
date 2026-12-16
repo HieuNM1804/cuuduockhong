@@ -6,7 +6,11 @@ The joint target is 82 mAP@200 and 80 P@200 from one student. The experiments us
 
 ## Original-image study
 
-The best joint score from raw-image replay so far is **81.302 mAP@200 and 79.040 P@200** for `ident3` on the same checkpoint. See `results/ident_replay.json` for its SHA-256 and errors. It has 152 queries with zero correct results. The original paper reports 81.1 and 79.1. This checkpoint falls short of both the joint target and the paper's precision.
+The strongest verified joint result is **81.430 mAP@200 and 79.119 P@200** from `depthmass2` on the same checkpoint. See `results/kd_depthcheck32_replay.json`. The targets remain 0.570 and 0.881 points away.
+
+For each training sketch the teacher ranks seen training photos. We move its true-class text probability one quarter of the way toward its precision at 200. Relative odds among the other 103 classes stay fixed. Two independent prompts per block and the shared alternatives loss match `twopool2`. The student uses only visual embeddings during retrieval. The domain objective remains unchanged.
+
+Relative to `twopool2`, the change is +0.039 mAP and +0.149 P. Diagnostic precision rose in 13 of 21 classes including cow (+3.02) and window (+2.73), and fell on rhinoceros (-3.81) and seagull (-2.42). Queries below .20 precision fell from 1,038 to 1,029. Zero-hit queries rose from 138 to 142. Selection on the unseen classes and one seed make these exploratory differences.
 
 `ident` uses the shared alternatives loss below and an extra .5 coefficient on sketch text KD, evaluated on the identical input. Its historical implementation repeats the forward pass. The objective is mathematically equivalent to a 1.5 sketch coefficient. We test the one-pass form separately because floating point differences can affect training. No gain from this control alone is evidence of a novel method. Experiments with transformed images are excluded. Their logs remain for transparency under `results/` and can be reproduced at commit `1c111af`.
 
@@ -268,6 +272,30 @@ In `ident3`, 104 of the 583 misses are seagulls. For `twopool2` the count drops 
 
 Across the 1,038 sketches where `twopool2` has P@200 below .20, `colkd2` also falls below .20 on 937 and `ident3` on 772. Only 34 of the 1,038 reach .80 with `ident3`. In `results/paired_comparison.json`, rows denote the sketch checkpoint and columns denote the photo checkpoint. Off-diagonal combinations are diagnostics only. They do not enter checkpoint selection.
 
+## Opposing patch evidence in the prompt pair
+
+At each selected block the two prompts define an axis. Similarity to the axis and its negative produces two patch distributions per image. Their difference adds opposite signed offsets to the prompts. The inference pass uses no text, gallery labels or other queries. LR .05, sketch weight 1.5 and two independent tokens. The unconditioned controls are `two2` and `twopool2`.
+
+All 61 tests passed on Colab. See `results/kd_contrastcheck32_replay.json` for raw-image verification.
+
+| Setting | Checkpoint | mAP@200 | P@200 | Zero hits |
+|---|---|---:|---:|---:|
+| Last six, .15 with alternatives | contrastpool2 | 79.820 | 77.936 | 159 |
+| Last six, .15 without alternatives | contrastref2 | 80.386 | 78.205 | 153 |
+| Twelve, .05 with alternatives | contrastlow2 | 80.443 | 78.367 | 164 |
+
+## Calibration of sketch text targets using teacher retrieval
+
+For each training sketch the teacher ranks the entire seen photo bank. Its P@200 either adjusts the teacher probability of the true class while preserving the odds of the alternatives, or weights the full-class sketch loss. Trust uses normalized precision. Gap uses normalized one plus the positive difference between teacher precision and student text confidence. Compare with `twopool2`. No extra computation at inference.
+
+All 61 tests passed on Colab. See `results/kd_depthcheck32_replay.json` for raw-image verification.
+
+| Setting | Checkpoint | mAP@200 | P@200 | Zero hits |
+|---|---|---:|---:|---:|
+| 25% probability interpolation | depthmass2 | 81.430 | 79.119 | 142 |
+| Trust weighting | depthtrust3 | 80.844 | 78.634 | 182 |
+| Gap weighting | depthgap3 | 81.094 | 78.827 | 163 |
+
 ## What is missing from the student
 
 `results/paired_pool.json` reports paired fast precision diagnostics. For `pool3`, disabling the sketch prompts reduces P from 78.65 to 55.48. Disabling the photo prompts gives 75.45. Both branches frozen give 33.84. The teacher has P at least .8 on 615 queries where `pool3` scores below .2. The largest teacher advantages by class occur on saw (+26.43), seagull (+25.12) and door (+24.87).
@@ -292,7 +320,7 @@ Fast top-200 precision rises on 11 of 21 classes relative to `alt2`. The largest
 
 ## Reproduction
 
-Open [Sketchy_B32.ipynb](Sketchy_B32.ipynb) in Colab with an A100 80 GB. The default run uses `kd_ident32/ident`. Place the private teacher cache in `MyDrive/KD-SBIR-A100/zs_export.ckpt`. The notebook checks its SHA-256, downloads Sketchy via KaggleHub, saves the revision, configuration and prompt checkpoints to Drive, and re-encodes the selected student from raw images. Local unit test code is in `tests/`. All training and evaluation for this study run on Colab. No dataset, prompt weights or teacher weights are published.
+Open [Sketchy_B32.ipynb](Sketchy_B32.ipynb) in Colab with an A100 80 GB. The default run uses `kd_32depth/depthmass`. Place the private teacher cache in `MyDrive/KD-SBIR-A100/zs_export.ckpt`. The notebook checks its SHA-256, downloads Sketchy via KaggleHub, saves the revision, configuration and prompt checkpoints to Drive, and re-encodes the selected student from raw images. Local unit test code is in `tests/`. All training and evaluation for this study run on Colab. No dataset, prompt weights or teacher weights are published.
 
 Student training uses SGD with momentum .9, batch 64, weight decay .0001, and independent visual prompts at all 12 layers. The fixed teacher has nine tokens per layer and one pretraining epoch at LR .03. Domain distillation uses the original sketch-to-photo symmetric KL with weight 2 and temperature .07. Test retrieval only requires the prompted image encoder and cosine similarity.
 

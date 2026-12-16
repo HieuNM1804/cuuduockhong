@@ -111,7 +111,16 @@ def modality(features, cfg, labels=None, grounding=None):
         if cfg.get('align') and name in cfg.get('branches', ['sk','ph']):
             cost = costs[0 if name=='sk' else 1]
             target = target.lerp(reconcile(s/temp, target, cost), float(cfg['align']))
-        loss = divergence(s/temp, target, cfg.get("kl","sym"))
+        weight = None
+        if cfg.get('coverage') and name == 'sk':
+            from src.coverage import coverage, precision_weight, depth_target
+            fraction = coverage(tx, labels, grounding['photo_bank'])
+            mode = cfg['coverage']
+            if mode == 'mass':
+                target = depth_target(target, labels, fraction, cfg.get('depth_mix', .25))
+            else:
+                weight = precision_weight(s/temp, labels, fraction, mode)
+        loss = divergence(s/temp, target, cfg.get('kl', 'sym'), weight)
         terms.append(scale*loss)
     result = sum(terms)
     if cfg.get('columns'):

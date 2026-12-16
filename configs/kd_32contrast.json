@@ -1,0 +1,47 @@
+{
+  "contrastpool": {
+    "lr": 0.05,
+    "sk_w": 1.5,
+    "epochs": 3,
+    "early_stop": true,
+    "diagnostic_avg": false,
+    "exact": true,
+    "tokens": 2,
+    "adaptive": false,
+    "patch_contrast": {
+      "depth": 6,
+      "strength": 0.15
+    },
+    "tail": 0.25
+  },
+  "contrastref": {
+    "lr": 0.05,
+    "sk_w": 1.5,
+    "epochs": 3,
+    "early_stop": true,
+    "diagnostic_avg": false,
+    "exact": true,
+    "tokens": 2,
+    "adaptive": false,
+    "patch_contrast": {
+      "depth": 6,
+      "strength": 0.15
+    },
+    "tail": 0
+  },
+  "contrastlow": {
+    "lr": 0.05,
+    "sk_w": 1.5,
+    "epochs": 3,
+    "early_stop": true,
+    "diagnostic_avg": false,
+    "exact": true,
+    "tokens": 2,
+    "adaptive": false,
+    "patch_contrast": {
+      "depth": 12,
+      "strength": 0.05
+    },
+    "tail": 0.25
+  }
+}

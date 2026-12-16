@@ -121,6 +121,11 @@ def run(work,out,configs):
         from src.transport import train_transport, transport_loss
         model.eval()
         fit = train_transport(model, pairs)
+    if any(cfg.get('coverage') for cfg in configs.values()):
+        from src.coverage import photo_bank
+        if grounding is None:
+            grounding = {}
+        grounding['photo_bank'] = photo_bank(train.dataset)
     if any(cfg.get('gallery') for cfg in configs.values()):
         from src.gallery import seen_gallery
         if grounding is None:
@@ -169,6 +174,17 @@ def run(work,out,configs):
     for key,cfg in configs.items():
         best = None
         evidence = PatchEvidence(model,cache_maps,cfg) if cfg.get('patch') else None
+        output_hook = None
+        if cfg.get('output_prompts'):
+            from src.output_prompts import configure
+            if 'photo_lr' in cfg:
+                raise ValueError('Use a single LR for shared output prompts')
+            readout, output_hook = configure(model.clip_model.visual, cfg['output_prompts'])
+            results.setdefault('effective_trainable', {})[key] = results['trainable'] + readout.keys.numel()
+        contrast = None
+        if cfg.get('patch_contrast'):
+            from src.patch_contrast import PatchContrast
+            contrast = PatchContrast(model.clip_model.visual, args.n_ctx_visual, cfg['patch_contrast'])
         feedback = None
         if cfg.get('feedback') or cfg.get('intermediate'):
             from src.feedback import Feedback
@@ -190,6 +206,8 @@ def run(work,out,configs):
             if 'photo_lr' in cfg or cfg.get('optimizer','sgd') != 'sgd':
                 raise ValueError('Tied prompts use common-rate SGD')
             tie_tokens(tied, initial=True)
+        if output_hook is not None:
+            params.extend(readout.parameters())
         groups = params
         if 'photo_lr' in cfg:
             groups = [dict(params=list(model.photo_visual_prompt.parameters()),lr=cfg['photo_lr']),
@@ -201,9 +219,12 @@ def run(work,out,configs):
         losses=[]
         def checkpoint():
             state = {k:p.detach().cpu() for k,p in model.named_parameters() if k in initial}
-            for opt in ('carry', 'feedback'):
+            for opt in ('carry', 'feedback', 'patch_contrast'):
                 if cfg.get(opt):
                     state['_' + opt] = cfg[opt]
+            if output_hook is not None:
+                state['_output_prompts'] = cfg['output_prompts']
+                state['_output_state'] = {k:v.cpu() for k,v in readout.state_dict().items()}
             return state
 
         def forward_backward(batch):
@@ -308,6 +329,10 @@ def run(work,out,configs):
             best = current
         if evidence:
             evidence.close()
+        if output_hook is not None:
+            output_hook.remove()
+        if contrast is not None:
+            contrast.close()
         if feedback is not None:
             feedback.close()
         if carry is not None:

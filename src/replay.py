@@ -9,6 +9,20 @@ import torch
 
 def load_prompt(model, path):
     weights = torch.load(path, map_location='cpu', weights_only=True)
+    if hasattr(model, '_output_hook'):
+        model._output_hook.remove()
+        del model._output_hook
+    readout = weights.pop('_output_prompts', None)
+    if readout:
+        from src.output_prompts import configure
+        _, model._output_hook = configure(model.clip_model.visual, readout, weights.pop('_output_state'))
+    contrast = weights.pop('_patch_contrast', None)
+    if hasattr(model, '_patch_contrast'):
+        model._patch_contrast.close()
+        del model._patch_contrast
+    if contrast:
+        from src.patch_contrast import PatchContrast
+        model._patch_contrast = PatchContrast(model.clip_model.visual, weights['photo_visual_prompt.ctx'].size(0), contrast)
     feedback = weights.pop('_feedback', 0.)
     if hasattr(model, '_feedback'):
         model._feedback.close()
