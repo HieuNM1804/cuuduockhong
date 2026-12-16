@@ -53,6 +53,19 @@ All 36 Colab tests passed. See `results/kd_gallerycheck32_replay.json` for raw-i
 
 Releasing the correct-class probability outperformed the matched fixed-mass objective by 0.668 mAP and 0.466 P. The improvement over `weight3` is 0.519 mAP and 0.351 P. It still trails `ident3` in both metrics.
 
+## Matched learning rates
+
+All four settings use a single forward pass per modality and sketch coefficient 1.5. The same 36 tests passed. `results/kd_ratecheck32_replay.json` contains the original evaluator scores from raw images.
+
+| LR | Pooling | Checkpoint | mAP@200 | P@200 | Zero hits |
+|---:|---|---|---:|---:|---:|
+| 0.02 | no | small2 | 80.454 | 78.428 | 144 |
+| 0.02 | yes | smallpool3 | 80.962 | 78.681 | 144 |
+| 0.008 | no | tiny2 | 80.074 | 77.946 | 128 |
+| 0.008 | yes | tinypool2 | 80.050 | 77.963 | 143 |
+
+Pooling improves both metrics at .02 (+0.508 mAP and +0.253 P) but has mixed effects at .008 (-0.023 mAP and +0.017 P).
+
 ## What is missing from the student
 
 `results/paired_pool.json` reports paired fast precision diagnostics. For `pool3`, disabling the sketch prompts reduces P from 78.65 to 55.48. Disabling the photo prompts gives 75.45. Both branches frozen give 33.84. The teacher has P at least .8 on 615 queries where `pool3` scores below .2. The largest teacher advantages by class occur on saw (+26.43), seagull (+25.12) and door (+24.87).

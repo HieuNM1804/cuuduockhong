@@ -1,0 +1,38 @@
+{
+  "small": {
+    "epochs": 3,
+    "early_stop": true,
+    "exact": true,
+    "sk_w": 1.5,
+    "diagnostic_avg": false,
+    "lr": 0.02
+  },
+  "smallpool": {
+    "epochs": 3,
+    "early_stop": true,
+    "exact": true,
+    "sk_w": 1.5,
+    "diagnostic_avg": false,
+    "lr": 0.02,
+    "tail": 0.25,
+    "adaptive": false
+  },
+  "tiny": {
+    "epochs": 3,
+    "early_stop": true,
+    "exact": true,
+    "sk_w": 1.5,
+    "diagnostic_avg": false,
+    "lr": 0.008
+  },
+  "tinypool": {
+    "epochs": 3,
+    "early_stop": true,
+    "exact": true,
+    "sk_w": 1.5,
+    "diagnostic_avg": false,
+    "lr": 0.008,
+    "tail": 0.25,
+    "adaptive": false
+  }
+}
