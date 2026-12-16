@@ -1,0 +1,32 @@
+{
+  "shape": {
+    "lr": 0.05,
+    "sk_w": 1.5,
+    "epochs": 3,
+    "early_stop": true,
+    "diagnostic_avg": false,
+    "exact": true,
+    "shape": 0.5
+  },
+  "shared": {
+    "lr": 0.05,
+    "sk_w": 1.5,
+    "epochs": 3,
+    "early_stop": true,
+    "diagnostic_avg": false,
+    "exact": true,
+    "shape": 0.5,
+    "shared_shape": true
+  },
+  "shapepool": {
+    "lr": 0.05,
+    "sk_w": 1.5,
+    "epochs": 3,
+    "early_stop": true,
+    "diagnostic_avg": false,
+    "exact": true,
+    "shape": 0.5,
+    "adaptive": false,
+    "tail": 0.25
+  }
+}

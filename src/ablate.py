@@ -116,6 +116,11 @@ def run(work,out,configs):
         from src.spatial import build, PatchEvidence
         cache_maps = build(work,args,train.dataset,digest)
         torch.cuda.empty_cache()
+    if any(cfg.get('shape') for cfg in configs.values()):
+        from src.geometry import bank, shape_loss
+        model.eval()
+        shape_bank = bank(work,model)
+        torch.cuda.empty_cache()
     args.momentum = .9
     args.lr = .1
     if (work/'val.pt').exists():
@@ -134,6 +139,11 @@ def run(work,out,configs):
     for key,cfg in configs.items():
         best = None
         evidence = PatchEvidence(model,cache_maps,cfg) if cfg.get('patch') else None
+        feedback = None
+        if cfg.get('feedback') or cfg.get('intermediate'):
+            from src.feedback import Feedback
+            feedback = Feedback(model.clip_model.visual, args.n_ctx_visual,
+                                cfg.get('feedback', 0), bool(cfg.get('intermediate')))
         carry = None
         if cfg.get('carry') or cfg.get('readout'):
             from src.carry import Carry
@@ -154,14 +164,25 @@ def run(work,out,configs):
         else:
             optimizer=torch.optim.SGD(groups,lr=cfg.get("lr",args.lr),momentum=cfg.get("momentum", args.momentum),weight_decay=args.weight_decay)
         losses=[]
+        def checkpoint():
+            state = {k:p.detach().cpu() for k,p in model.named_parameters() if k in initial}
+            for opt in ('carry', 'feedback'):
+                if cfg.get(opt):
+                    state['_' + opt] = cfg[opt]
+            return state
+
         def forward_backward(batch):
             optimizer.zero_grad(set_to_none=True)
             features=model(batch)
             photo,sketch,tp,ts=features[:4]
             dom=relational_kd_loss(sketch,photo,ts,tp,args.kd_temperature)
             mod=modality(features,cfg,batch[-1],grounding)
+            if cfg.get('shape'):
+                mod = mod + cfg['shape'] * shape_loss(features,shape_bank,cfg)
             if evidence:
                 mod = mod + cfg['patch'] * evidence.loss(features,order[j],batch[-1])
+            if cfg.get('intermediate'):
+                mod = mod + cfg['intermediate'] * feedback.loss(features, batch[-1], cfg)
             if cfg.get('readout'):
                 mod = mod + cfg['readout'] * carry.loss(features, batch[-1], cfg)
             if cfg.get('exchange'):
@@ -227,13 +248,13 @@ def run(work,out,configs):
             avg=torch.stack(losses).mean(0).tolist()
             assert all(torch.isfinite(p).all() for p in params)
             scores,extra=retrieve(model,val,args.test_batch_size,cfg.get("exact",False))
-            torch.save({**{k:p.detach().cpu() for k,p in model.named_parameters() if k in initial}, **({'_carry':cfg['carry']} if cfg.get('carry') else {})},out/(name+'.pt'))
+            torch.save(checkpoint(),out/(name+'.pt'))
             torch.save([t.cpu() for t in extra],work/(out.name+'_'+name+'.pt'))
             if cfg.get('diagnostic_avg',True):
                 with torch.no_grad(): torch._foreach_copy_(params,running)
                 smooth,aux=retrieve(model,val,args.test_batch_size,cfg.get('exact_avg',False))
                 torch.save([t.cpu() for t in aux],work/(out.name+'_'+name+'_avg.pt'))
-                torch.save({**{k:p.detach().cpu() for k,p in model.named_parameters() if k in initial}, **({'_carry':cfg['carry']} if cfg.get('carry') else {})},out/(name+'_avg.pt'))
+                torch.save(checkpoint(),out/(name+'_avg.pt'))
                 results['runs'][name+'_avg']=dict(config=cfg,seconds=time.time()-tick,domain=avg[0],modality=avg[1],**smooth)
             results["runs"][name]=dict(config=cfg,seconds=time.time()-tick,domain=avg[0],modality=avg[1],**scores)
             (out/"metrics.json").write_text(json.dumps(results,indent=2))
@@ -246,6 +267,8 @@ def run(work,out,configs):
             best = current
         if evidence:
             evidence.close()
+        if feedback is not None:
+            feedback.close()
         if carry is not None:
             carry.close()
     results["seconds"]=time.time()-started

@@ -140,6 +140,30 @@ All 44 tests passed on Colab. See `results/kd_adamcheck32_replay.json` for raw-i
 | .0003 | fine1 | 80.217 | 78.093 | 119 |
 | .0003 with alternatives | finepool1 | 80.319 | 78.229 | 132 |
 
+## Geometric text contrasts
+
+We encode pairs of shape adjectives in both text spaces and distill the projected contrasts. All three variants use the same 1.5 sketch weight, three tokens and LR .05. Relative to the matched single-pass alternatives checkpoint `once3`, adding the geometric targets reduced mAP by 0.812 points and precision by 0.903 points.
+
+All 45 tests passed on Colab. See `results/kd_shapecheck32_replay.json` for raw-image verification.
+
+| Setting | Checkpoint | mAP@200 | P@200 | Zero hits |
+|---|---|---:|---:|---:|
+| Individual targets | shape2 | 79.886 | 77.640 | 139 |
+| Pair-averaged targets | shared2 | 79.842 | 77.629 | 156 |
+| Individual targets with alternatives | shapepool3 | 80.108 | 77.717 | 167 |
+
+## Image-conditioned late prompts
+
+A frozen projection reads the class token at block 8. Its back-projection changes the last four prompts at a strength of .15 in units of prompt standard deviation. At inference the adjustment depends on the image only. We place the shared alternatives term at either block 8 or the output, retaining full-class text and domain objectives at the output. All runs use LR .05 and three tokens. Compared with `once3`, `feedend2` changes zero-hit queries from 176 to 143. Fast precision improves on 10 of 21 classes. The largest gain is seagull (+10.97 points) and the largest loss is bat (-7.57). These are single-seed comparisons with checkpoint selection on unseen classes.
+
+All 47 tests passed on Colab. See `results/kd_feedbackcheck32_replay.json` for raw-image verification.
+
+| Setting | Checkpoint | mAP@200 | P@200 | Zero hits |
+|---|---|---:|---:|---:|
+| Block 8 with feedback | feedmid2 | 80.323 | 78.097 | 140 |
+| Output with feedback | feedend2 | 80.932 | 78.764 | 143 |
+| Block 8 without feedback | onlymid1 | 79.598 | 77.357 | 126 |
+
 ## What is missing from the student
 
 `results/paired_pool.json` reports paired fast precision diagnostics. For `pool3`, disabling the sketch prompts reduces P from 78.65 to 55.48. Disabling the photo prompts gives 75.45. Both branches frozen give 33.84. The teacher has P at least .8 on 615 queries where `pool3` scores below .2. The largest teacher advantages by class occur on saw (+26.43), seagull (+25.12) and door (+24.87).

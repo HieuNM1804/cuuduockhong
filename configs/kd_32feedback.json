@@ -1,0 +1,34 @@
+{
+  "feedmid": {
+    "lr": 0.05,
+    "sk_w": 1.5,
+    "epochs": 3,
+    "early_stop": true,
+    "diagnostic_avg": false,
+    "exact": true,
+    "adaptive": false,
+    "feedback": 0.15,
+    "intermediate": 0.25
+  },
+  "feedend": {
+    "lr": 0.05,
+    "sk_w": 1.5,
+    "epochs": 3,
+    "early_stop": true,
+    "diagnostic_avg": false,
+    "exact": true,
+    "adaptive": false,
+    "feedback": 0.15,
+    "tail": 0.25
+  },
+  "onlymid": {
+    "lr": 0.05,
+    "sk_w": 1.5,
+    "epochs": 3,
+    "early_stop": true,
+    "diagnostic_avg": false,
+    "exact": true,
+    "adaptive": false,
+    "intermediate": 0.25
+  }
+}

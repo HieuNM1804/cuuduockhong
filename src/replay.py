@@ -9,6 +9,13 @@ import torch
 
 def load_prompt(model, path):
     weights = torch.load(path, map_location='cpu', weights_only=True)
+    feedback = weights.pop('_feedback', 0.)
+    if hasattr(model, '_feedback'):
+        model._feedback.close()
+        del model._feedback
+    if feedback:
+        from src.feedback import Feedback
+        model._feedback = Feedback(model.clip_model.visual, weights['photo_visual_prompt.ctx'].size(0), feedback)
     strength = weights.pop('_carry',0.)
     if hasattr(model, '_carry'):
         model._carry.close()
