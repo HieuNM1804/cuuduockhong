@@ -1,0 +1,17 @@
+{
+  "one": {
+    "lr": 0.025,
+    "tokens": 1,
+    "base": true,
+    "epochs": 3,
+    "exact": true
+  },
+  "onepool": {
+    "lr": 0.025,
+    "tokens": 1,
+    "tail": 0.25,
+    "adaptive": false,
+    "epochs": 3,
+    "exact": true
+  }
+}

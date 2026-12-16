@@ -1,0 +1,24 @@
+{
+  "ground": {
+    "lr": 0.05,
+    "ground": 0.35,
+    "opposite": true,
+    "epochs": 3,
+    "decay": [
+      3
+    ],
+    "exact": true
+  },
+  "blend": {
+    "lr": 0.025,
+    "ground": 0.25,
+    "opposite": true,
+    "tail": 0.25,
+    "adaptive": false,
+    "epochs": 3,
+    "decay": [
+      3
+    ],
+    "exact": true
+  }
+}

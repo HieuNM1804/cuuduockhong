@@ -92,6 +92,10 @@ def run(work,out,configs):
         from src.modality import build_grounding
         model.eval()
         grounding = build_grounding(model, pairs)
+    if any(cfg.get('transport') for cfg in configs.values()):
+        from src.transport import train_transport, transport_loss
+        model.eval()
+        fit = train_transport(model, pairs)
     args.momentum = .9
     args.lr = .1
     if (work/'val.pt').exists():
@@ -123,6 +127,8 @@ def run(work,out,configs):
             photo,sketch,tp,ts=features[:4]
             dom=relational_kd_loss(sketch,photo,ts,tp,args.kd_temperature)
             mod=modality(features,cfg,batch[-1],grounding)
+            if cfg.get('transport'):
+                mod = mod + cfg['transport'] * transport_loss(features, fit, cfg.get('residual', True))
             loss=args.lambda_domain*dom+cfg.get("cm_weight",args.lambda_modality)*mod
             loss.backward()
             return torch.stack([dom.detach(),mod.detach()])

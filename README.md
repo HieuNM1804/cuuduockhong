@@ -33,3 +33,18 @@ For each configuration we select an end-of-epoch checkpoint by maximizing `min(m
 * `pool` starts from modality-specific image-text distillation. Remove the true class, average the teacher logits over the 103 remaining categories for a sketch and a photo from its class, and match both students to the common distribution. Temperature .035 and relative weight .25. A pair shares a label, with no instance correspondence assumed.
 * `sem` subtracts average background affinity to each category before matching residual scores. Opposite-view class means weight the residuals. See `src/semantic.py`.
 * `ground` rotates centered text vectors towards the opposite-view class centroids, within each encoder's native feature space. Centroids are computed from the first training epoch using a frozen unprompted student and the cached teacher. The mean text component and class-specific residual length are preserved before normalization.
+
+## Additional raw-image replay
+
+`results/kd_more32_replay.json` contains six checkpoints evaluated on the same gallery. All 25 unit tests passed on Colab in this replay. Each pair below uses the best ordinary epoch of a three-epoch run. All rows use LR .05 except blend and the one-token pair, which use .025.
+
+| Modality objective | Tokens | Checkpoint | mAP@200 | P@200 |
+|---|---:|---|---:|---:|
+| Text rotated towards visual centroids | 3 | ground2 | 79.929 | 77.883 |
+| Rotation plus shared alternatives | 3 | blend2 | 79.894 | 77.730 |
+| Original | 1 | one3 | 80.261 | 77.894 |
+| Shared alternatives | 1 | onepool2 | 80.463 | 78.213 |
+| Text-to-image ranking, excluding label matches | 3 | rank2 | 80.617 | 78.434 |
+| Ranking plus shared alternatives | 3 | rankpool2 | 80.651 | 78.467 |
+
+A text concept can rank images even when its own class is absent from a batch. `rank` transfers this ordering by applying symmetric KL over images per text column separately in each modality. It masks all literal matches. The combined objective underperformed `pool3`. Pooling alone also improved over the one-token control (+0.203 mAP, +0.318 P before rounding the table). These are single-seed comparisons.

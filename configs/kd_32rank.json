@@ -1,0 +1,18 @@
+{
+  "rank": {
+    "lr": 0.05,
+    "rank": 0.25,
+    "rank_temp": 0.025,
+    "epochs": 3,
+    "exact": true
+  },
+  "rankpool": {
+    "lr": 0.05,
+    "rank": 0.25,
+    "rank_temp": 0.025,
+    "tail": 0.25,
+    "adaptive": false,
+    "epochs": 3,
+    "exact": true
+  }
+}

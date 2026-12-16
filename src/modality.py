@@ -50,7 +50,7 @@ def modality(features, cfg, labels=None, grounding=None):
     photo, sketch, tp, ts, _, ss, sp, tts, ttp = features
     if cfg.get("off"):
         return photo.new_zeros((), dtype=torch.float32)
-    if cfg.get('margin') or cfg.get('tail'):
+    if cfg.get('margin') or cfg.get('tail') or cfg.get('rank'):
         if labels is None or cfg.get('base'):
             raise ValueError('Additional distillation requires labels and the configurable branch.')
     terms, students, teachers = [], [], []
@@ -89,6 +89,8 @@ def modality(features, cfg, labels=None, grounding=None):
         loss = divergence(s/temp, target, cfg.get("kl","sym"))
         terms.append(scale*loss)
     result = sum(terms)
+    if cfg.get('rank'):
+        result = result + cfg['rank'] * concept_ranking(students,teachers,labels,cfg)
     if cfg.get('semantic'):
         from src.semantic import semantic_loss
         result = result + cfg['semantic'] * semantic_loss(features, labels, cfg)
@@ -146,3 +148,19 @@ def grounded_text(text, visual, strength):
     delta = t - center
     v = unit(visual.detach() - visual.detach().mean(0, keepdim=True))
     return unit(center + delta.norm(dim=1, keepdim=True) * unit(unit(delta).lerp(v, strength)))
+
+def concept_ranking(student, teacher, labels, cfg):
+    """Transfer a text concept's ranking of images, conditional on other classes.
+
+    A class that is absent from the batch is still a valid query. Removing all
+    literal matches prevents a single highly recognizable positive from dominating
+    the distribution of visually related examples. Keep the two domains separate.
+    """
+    temp = cfg.get('rank_temp', .025)
+    if temp <= 0:
+        raise ValueError('rank_temp must be positive')
+    cols = torch.arange(student[0].size(1), device=labels.device)[:, None]
+    omit = cols == labels[None, :]
+    def logits(x):
+        return (x.float().T / temp).masked_fill(omit, -1e4)
+    return sum(divergence(logits(x), logits(y)) for x, y in zip(student, teacher))
