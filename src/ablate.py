@@ -112,6 +112,10 @@ def run(work,out,configs):
         if grounding is None:
             grounding = {}
         grounding['banks'] = reference_sets(train.dataset,model.get_teacher_text_features())
+    if any(cfg.get('patch') for cfg in configs.values()):
+        from src.spatial import build, PatchEvidence
+        cache_maps = build(work,args,train.dataset,digest)
+        torch.cuda.empty_cache()
     args.momentum = .9
     args.lr = .1
     if (work/'val.pt').exists():
@@ -129,6 +133,7 @@ def run(work,out,configs):
                  trainable=sum(x.numel() for x in initial.values()),runs={})
     for key,cfg in configs.items():
         best = None
+        evidence = PatchEvidence(model,cache_maps,cfg) if cfg.get('patch') else None
         carry = None
         if cfg.get('carry') or cfg.get('readout'):
             from src.carry import Carry
@@ -144,7 +149,10 @@ def run(work,out,configs):
         if 'photo_lr' in cfg:
             groups = [dict(params=list(model.photo_visual_prompt.parameters()),lr=cfg['photo_lr']),
                       dict(params=list(model.sketch_visual_prompt.parameters()),lr=cfg['lr'])]
-        optimizer=torch.optim.SGD(groups,lr=cfg.get("lr",args.lr),momentum=cfg.get("momentum", args.momentum),weight_decay=args.weight_decay)
+        if cfg.get('optimizer','sgd') == 'adamw':
+            optimizer=torch.optim.AdamW(groups,lr=cfg['lr'],weight_decay=args.weight_decay)
+        else:
+            optimizer=torch.optim.SGD(groups,lr=cfg.get("lr",args.lr),momentum=cfg.get("momentum", args.momentum),weight_decay=args.weight_decay)
         losses=[]
         def forward_backward(batch):
             optimizer.zero_grad(set_to_none=True)
@@ -152,6 +160,8 @@ def run(work,out,configs):
             photo,sketch,tp,ts=features[:4]
             dom=relational_kd_loss(sketch,photo,ts,tp,args.kd_temperature)
             mod=modality(features,cfg,batch[-1],grounding)
+            if evidence:
+                mod = mod + cfg['patch'] * evidence.loss(features,order[j],batch[-1])
             if cfg.get('readout'):
                 mod = mod + cfg['readout'] * carry.loss(features, batch[-1], cfg)
             if cfg.get('exchange'):
@@ -173,6 +183,11 @@ def run(work,out,configs):
             return torch.stack([dom.detach(),mod.detach()])
 
         for epoch in range(cfg.get("epochs",5)):
+            if evidence:
+                if cfg.get('graph'):
+                    raise ValueError('Patch KD requires per-batch indices')
+                train.sampler.epoch = epoch
+                order = torch.tensor([i for _,i in train.sampler][:len(train)*args.batch_size],device='cuda').view(len(train),-1)
             train.sampler.epoch = epoch
             model.train()
             losses=[]
@@ -229,6 +244,8 @@ def run(work,out,configs):
                 results.setdefault('stopped', {})[key] = epoch + 1
                 break
             best = current
+        if evidence:
+            evidence.close()
         if carry is not None:
             carry.close()
     results["seconds"]=time.time()-started

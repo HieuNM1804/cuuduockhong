@@ -115,6 +115,18 @@ All four trials use original images and sketch weight 1.5. All 42 tests and the 
 
 Pooling improves both learning-rate pairs. Neither pair exceeds the one-pass pooling control at a shared LR of .05.
 
+## Patch-level text evidence
+
+Patch scores measure affinity to seen-class text in the final visual block. The teacher and student grids are aligned by patch overlap on the original input. The teacher cache is checked against the original embedding for every training sketch. Every student run keeps the original global retrieval loss. All 44 Colab tests passed. See `results/kd_patchcheck32_replay.json`.
+
+| Text anchors | Checkpoint | mAP@200 | P@200 | Zero hits |
+|---|---|---:|---:|---:|
+| All seen classes | region2 | 80.488 | 78.403 | 143 |
+| Correct class only | classmap3 | 80.232 | 77.939 | 169 |
+| All classes with shared alternatives | regionpool2 | 80.515 | 78.310 | 158 |
+
+The full set outperforms the training label alone. Adding patch supervision to `once3` lowers both aggregate scores.
+
 ## What is missing from the student
 
 `results/paired_pool.json` reports paired fast precision diagnostics. For `pool3`, disabling the sketch prompts reduces P from 78.65 to 55.48. Disabling the photo prompts gives 75.45. Both branches frozen give 33.84. The teacher has P at least .8 on 615 queries where `pool3` scores below .2. The largest teacher advantages by class occur on saw (+26.43), seagull (+25.12) and door (+24.87).

@@ -1,0 +1,32 @@
+{
+  "region": {
+    "lr": 0.05,
+    "sk_w": 1.5,
+    "epochs": 3,
+    "early_stop": true,
+    "diagnostic_avg": false,
+    "exact": true,
+    "patch": 0.5
+  },
+  "classmap": {
+    "lr": 0.05,
+    "sk_w": 1.5,
+    "epochs": 3,
+    "early_stop": true,
+    "diagnostic_avg": false,
+    "exact": true,
+    "patch": 0.5,
+    "patch_mode": "true"
+  },
+  "regionpool": {
+    "lr": 0.05,
+    "sk_w": 1.5,
+    "epochs": 3,
+    "early_stop": true,
+    "diagnostic_avg": false,
+    "exact": true,
+    "patch": 0.5,
+    "adaptive": false,
+    "tail": 0.25
+  }
+}
