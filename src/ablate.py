@@ -107,6 +107,11 @@ def run(work,out,configs):
         if grounding is None:
             grounding = {}
         grounding['gallery'] = seen_gallery(train.dataset)
+    if any('neighbor_temp' in cfg for cfg in configs.values()):
+        from src.conditional import reference_sets
+        if grounding is None:
+            grounding = {}
+        grounding['banks'] = reference_sets(train.dataset,model.get_teacher_text_features())
     args.momentum = .9
     args.lr = .1
     if (work/'val.pt').exists():
@@ -124,6 +129,10 @@ def run(work,out,configs):
                  trainable=sum(x.numel() for x in initial.values()),runs={})
     for key,cfg in configs.items():
         best = None
+        carry = None
+        if cfg.get('carry') or cfg.get('readout'):
+            from src.carry import Carry
+            carry = Carry(model.clip_model.visual,args.n_ctx_visual,cfg.get('carry',0),cfg.get('readout',0)>0)
         tick=time.time()
         seed_everything(42)
         params=[p for p in model.parameters() if p.requires_grad]
@@ -131,7 +140,11 @@ def run(work,out,configs):
             for k,x in model.named_parameters():
                 if k in initial: x.copy_(initial[k])
         model.train()
-        optimizer=torch.optim.SGD(params,lr=cfg.get("lr",args.lr),momentum=cfg.get("momentum", args.momentum),weight_decay=args.weight_decay)
+        groups = params
+        if 'photo_lr' in cfg:
+            groups = [dict(params=list(model.photo_visual_prompt.parameters()),lr=cfg['photo_lr']),
+                      dict(params=list(model.sketch_visual_prompt.parameters()),lr=cfg['lr'])]
+        optimizer=torch.optim.SGD(groups,lr=cfg.get("lr",args.lr),momentum=cfg.get("momentum", args.momentum),weight_decay=args.weight_decay)
         losses=[]
         def forward_backward(batch):
             optimizer.zero_grad(set_to_none=True)
@@ -139,6 +152,8 @@ def run(work,out,configs):
             photo,sketch,tp,ts=features[:4]
             dom=relational_kd_loss(sketch,photo,ts,tp,args.kd_temperature)
             mod=modality(features,cfg,batch[-1],grounding)
+            if cfg.get('readout'):
+                mod = mod + cfg['readout'] * carry.loss(features, batch[-1], cfg)
             if cfg.get('exchange'):
                 from src.prompt_transfer import exchanged_sketch
                 mod = mod + cfg.get('exchange_weight',.5) * exchanged_sketch(model,batch[1],features,cfg)
@@ -161,7 +176,8 @@ def run(work,out,configs):
             train.sampler.epoch = epoch
             model.train()
             losses=[]
-            if epoch in cfg.get("decay",[]): optimizer.param_groups[0]["lr"] *= .2
+            if epoch in cfg.get("decay",[]):
+                for group in optimizer.param_groups: group["lr"] *= .2
             running=[p.detach().clone() for p in params]
             graph = None
             static = None
@@ -196,13 +212,13 @@ def run(work,out,configs):
             avg=torch.stack(losses).mean(0).tolist()
             assert all(torch.isfinite(p).all() for p in params)
             scores,extra=retrieve(model,val,args.test_batch_size,cfg.get("exact",False))
-            torch.save({k:p.detach().cpu() for k,p in model.named_parameters() if k in initial},out/(name+'.pt'))
+            torch.save({**{k:p.detach().cpu() for k,p in model.named_parameters() if k in initial}, **({'_carry':cfg['carry']} if cfg.get('carry') else {})},out/(name+'.pt'))
             torch.save([t.cpu() for t in extra],work/(out.name+'_'+name+'.pt'))
             if cfg.get('diagnostic_avg',True):
                 with torch.no_grad(): torch._foreach_copy_(params,running)
                 smooth,aux=retrieve(model,val,args.test_batch_size,cfg.get('exact_avg',False))
                 torch.save([t.cpu() for t in aux],work/(out.name+'_'+name+'_avg.pt'))
-                torch.save({k:p.detach().cpu() for k,p in model.named_parameters() if k in initial},out/(name+'_avg.pt'))
+                torch.save({**{k:p.detach().cpu() for k,p in model.named_parameters() if k in initial}, **({'_carry':cfg['carry']} if cfg.get('carry') else {})},out/(name+'_avg.pt'))
                 results['runs'][name+'_avg']=dict(config=cfg,seconds=time.time()-tick,domain=avg[0],modality=avg[1],**smooth)
             results["runs"][name]=dict(config=cfg,seconds=time.time()-tick,domain=avg[0],modality=avg[1],**scores)
             (out/"metrics.json").write_text(json.dumps(results,indent=2))
@@ -213,6 +229,8 @@ def run(work,out,configs):
                 results.setdefault('stopped', {})[key] = epoch + 1
                 break
             best = current
+        if carry is not None:
+            carry.close()
     results["seconds"]=time.time()-started
     return results
 

@@ -78,6 +78,18 @@ The extra sketch text objective uses the unmodified sketch. Only this auxiliary 
 
 Swapping tokens stopped after the second epoch because its score declined. None of these variants improved over `ident3`.
 
+## Propagating prompt responses
+
+`resp` adds a normalized response from the preceding block to each fresh prompt. `read` uses the final block prompt tokens to predict the shared distribution over alternative categories. `guide` combines both. Propagation changes the visual forward pass at retrieval and is tracked separately. We verified that prompt responses reset between images and replay reloads the coefficient from each checkpoint. All 41 Colab tests passed. See `results/kd_carrycheck32_replay.json`.
+
+| Checkpoint | mAP@200 | P@200 | Zero hits |
+|---|---:|---:|---:|
+| resp1 | 80.058 | 77.945 | 114 |
+| read3 | 80.420 | 78.044 | 146 |
+| guide1 | 80.187 | 77.871 | 116 |
+
+Both configurations with propagation peaked in epoch one and stopped after the next evaluation. The readout alone improved through epoch three but remained below the matched `once3` control.
+
 ## What is missing from the student
 
 `results/paired_pool.json` reports paired fast precision diagnostics. For `pool3`, disabling the sketch prompts reduces P from 78.65 to 55.48. Disabling the photo prompts gives 75.45. Both branches frozen give 33.84. The teacher has P at least .8 on 615 queries where `pool3` scores below .2. The largest teacher advantages by class occur on saw (+26.43), seagull (+25.12) and door (+24.87).

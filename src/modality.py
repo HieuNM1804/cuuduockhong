@@ -106,6 +106,9 @@ def modality(features, cfg, labels=None, grounding=None):
         from src.semantic import semantic_loss
         result = result + cfg['semantic'] * semantic_loss(features, labels, cfg)
     if cfg.get('tail',0):
+        if 'neighbor_temp' in cfg:
+            from src.conditional import neighbors
+            teachers = neighbors(teachers,(ts,tp),labels,grounding['banks'],cfg)
         result = result + cfg["tail"]*transfer_alternatives(students,teachers,labels,cfg,(ts,tp))
     if cfg.get('margin', 0):
         result = result + cfg['margin'] * sum(

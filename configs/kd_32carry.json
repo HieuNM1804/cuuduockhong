@@ -1,0 +1,34 @@
+{
+  "resp": {
+    "lr": 0.05,
+    "sk_w": 1.5,
+    "adaptive": false,
+    "epochs": 3,
+    "exact": true,
+    "early_stop": true,
+    "diagnostic_avg": false,
+    "carry": 0.35,
+    "tail": 0.25
+  },
+  "read": {
+    "lr": 0.05,
+    "sk_w": 1.5,
+    "adaptive": false,
+    "epochs": 3,
+    "exact": true,
+    "early_stop": true,
+    "diagnostic_avg": false,
+    "readout": 0.25
+  },
+  "guide": {
+    "lr": 0.05,
+    "sk_w": 1.5,
+    "adaptive": false,
+    "epochs": 3,
+    "exact": true,
+    "early_stop": true,
+    "diagnostic_avg": false,
+    "carry": 0.35,
+    "readout": 0.25
+  }
+}

@@ -9,6 +9,13 @@ import torch
 
 def load_prompt(model, path):
     weights = torch.load(path, map_location='cpu', weights_only=True)
+    strength = weights.pop('_carry',0.)
+    if hasattr(model, '_carry'):
+        model._carry.close()
+        del model._carry
+    if strength:
+        from src.carry import Carry
+        model._carry = Carry(model.clip_model.visual,weights['photo_visual_prompt.ctx'].size(0),strength)
     expected = {k for k, v in model.named_parameters() if v.requires_grad}
     if set(weights) != expected or not all('visual_prompt' in k for k in expected):
         raise ValueError('Missing or unexpected prompt weights')
