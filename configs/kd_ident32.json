@@ -1,0 +1,11 @@
+{
+  "ident": {
+    "lr": 0.05,
+    "tail": 0.25,
+    "adaptive": false,
+    "view": "identity",
+    "view_weight": 0.5,
+    "epochs": 3,
+    "exact": true
+  }
+}

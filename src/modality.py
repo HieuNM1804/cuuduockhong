@@ -19,7 +19,7 @@ def divergence(student, target, kind="sym", weights=None):
     return values.mean()
 
 
-def transfer_alternatives(student, teacher, labels, cfg):
+def transfer_alternatives(student, teacher, labels, cfg, images=None):
     """Leave the seen class out; estimate transferable alternatives using both views.
 
     Row i is paired by CATEGORY, not by instance. The two input lists contain
@@ -42,6 +42,8 @@ def transfer_alternatives(student, teacher, labels, cfg):
     strength = cfg.get("cross_weight", 1.) * (gate if cfg.get("adaptive", True) else 1.)
     pooled = (ts+tp)*.5
     targets = [t.lerp(pooled,strength) for t in (ts,tp)]
+    if cfg.get('route'):
+        targets = route_targets(teacher, images, labels, cols, cfg)
     return sum(divergence(s,t,cfg.get("tail_kl","sym"))
                for s,t in zip([ss,sp],targets))
 
@@ -95,7 +97,7 @@ def modality(features, cfg, labels=None, grounding=None):
         from src.semantic import semantic_loss
         result = result + cfg['semantic'] * semantic_loss(features, labels, cfg)
     if cfg.get('tail',0):
-        result = result + cfg["tail"]*transfer_alternatives(students,teachers,labels,cfg)
+        result = result + cfg["tail"]*transfer_alternatives(students,teachers,labels,cfg,(ts,tp))
     if cfg.get('margin', 0):
         result = result + cfg['margin'] * sum(
             margin_transfer(s,t,labels,cfg) for s,t in zip(students,teachers))
@@ -165,49 +167,21 @@ def concept_ranking(student, teacher, labels, cfg):
         return (x.float().T / temp).masked_fill(omit, -1e4)
     return sum(divergence(logits(x), logits(y)) for x, y in zip(student, teacher))
 
-
-def sketch_view(sketch, view):
-    """A second training view. Use the white canvas as the padding value."""
-    if view == 'identity':
-        return sketch
-    if view == 'mirror':
-        return sketch.flip(-1)
-    if view in ('orbit', 'scale'):
-        b,c,h,w = sketch.shape
-        # Reflect, translate up to half a patch, optionally vary ink scale.
-        reflection = torch.randint(0,2,(b,1,1),device=sketch.device)*2-1
-        if view == 'orbit':
-            flip = torch.where((reflection>0)[:,None],sketch,sketch.flip(-1))
-            return sketch_view(flip, 'shift')
-        size = torch.empty(b,1,1,device=sketch.device).uniform_(.8,1.1)
-        dx,dy = torch.empty(2,b,1,1,device=sketch.device).uniform_(-16,16)
-        y = (torch.arange(h,device=sketch.device)[None,:,None]-(h-1)/2+dy) / size
-        x = reflection*(torch.arange(w,device=sketch.device)[None,None,:]-(w-1)/2+dx) / size
-        grid = torch.stack(torch.broadcast_tensors(2*x/w,2*y/h),dim=-1)
-        white = sketch.amax((-2,-1),keepdim=True)
-        return (F.grid_sample((sketch-white).float(),grid,align_corners=False)+white).to(sketch)
-    if view != 'shift':
-        raise ValueError('Unknown training view')
-    b, _, h, w = sketch.shape
-    # ViT-B/32 has non-overlapping patches. Vary the phase within one patch.
-    tx, ty = torch.randint(-16,16,(2,b,1,1),device=sketch.device)
-    y = torch.arange(h,device=sketch.device)[None,:,None] + ty
-    x = torch.arange(w,device=sketch.device)[None,None,:] + tx
-    valid = (x >= 0) & (x < w) & (y >= 0) & (y < h)
-    addr = (y.clamp(0,h-1)*w + x.clamp(0,w-1)).flatten(1)
-    shifted = sketch.flatten(2).gather(2,addr[:,None].expand(-1,3,-1)).view_as(sketch)
-    return torch.where(valid[:,None],shifted,sketch.amax((-2,-1),keepdim=True))
-
-
-def view_loss(alt, features, labels, cfg):
-    """Transfer clean teacher semantics to a transformed student sketch."""
-    _, _, tp, ts, _, ss, _, tts, ttp = features
-    s = unit(alt) @ unit(ss.detach()).T
-    t = unit(ts.detach()) @ unit(tts.detach()).T
-    if cfg.get('view_target') == 'alternatives':
-        p = unit(tp.detach()) @ unit(ttp.detach()).T
-        cols = torch.arange(t.size(1)-1, device=s.device)[None]
-        cols = cols + (cols >= labels[:,None]).long()
-        temp = cfg.get('tail_temp', .035)
-        return divergence(s.gather(1,cols)/temp, ((t+p)*.5).gather(1,cols)/temp)
-    return divergence(s/cfg.get('sk',.02),t/cfg.get('sk_t',.02))
+@torch.no_grad()
+def route_targets(text, images, labels, cols, cfg):
+    """Condition text transfer on teacher retrieval outside the true class."""
+    q, g = [unit(x.detach()) for x in images]
+    scores = q @ g.T / cfg.get('route_temp', .07)
+    same = labels[:,None] == labels[None,:]
+    count = same.sum(0).float()
+    def one_way(sim, a, b):
+        # Each alternative category receives equal prior regardless of batch count.
+        weights = (sim - count.log()).masked_fill(same, -1e4).softmax(-1)
+        evidence = weights @ b
+        # Remove attractive gallery concepts even if they occur frequently.
+        prior = (~same).float() / count
+        prior = prior / prior.sum(-1,keepdim=True).clamp_min(1.)
+        residual = (evidence - prior @ b) * (~same).any(-1,keepdim=True)
+        base = (a+b)*.5 if cfg.get('pool',True) else a
+        return (base + cfg['route'] * residual).gather(1,cols)/cfg.get('tail_temp',.035)
+    return one_way(scores,*text), one_way(scores.T,*text[::-1])

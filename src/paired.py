@@ -16,7 +16,7 @@ def diagnose(work):
         return (z[sim.topk(200).indices] == y[:,None]).float().mean(1)
     raw = (encode(sketch),encode(photo))
     score = {'frozen':p200(*raw)}
-    for name, file in [('teacher','teacher.pt'), ('control','kd_32match_alt2.pt'), ('pool','kd_32paper_pool3.pt'), ('rank','kd_32rank_rank2.pt'), ('shift','kd_32view_shift2.pt'), ('mirror','kd_32view_mirror2.pt')]:
+    for name, file in [('teacher','teacher.pt'), ('control','kd_32match_alt2.pt'), ('pool','kd_32paper_pool3.pt'), ('rank','kd_32rank_rank2.pt')]:
         q,g = torch.load(work/file,map_location='cuda',weights_only=True)[:2]
         score[name] = p200(q,g)
         if name == 'pool':

@@ -67,6 +67,12 @@ def retrieve(model, val, batch, exact=False):
     return scores,(q,g,ids,ap,p)
 
 
+def joint_score(score):
+    m = score.get('repo_map',score.get('map200'))
+    p = score.get('repo_p',score.get('p200'))
+    return min(m-.82, p-.80), m
+
+
 def run(work,out,configs):
     started=time.time()
     cache=work/'teacher.ckpt'
@@ -112,6 +118,7 @@ def run(work,out,configs):
     results=dict(settings=vars(args),teacher_sha256=digest,classes=vsk.dataset.unseen_classes,
                  trainable=sum(x.numel() for x in initial.values()),runs={})
     for key,cfg in configs.items():
+        best = None
         tick=time.time()
         seed_everything(42)
         params=[p for p in model.parameters() if p.requires_grad]
@@ -128,10 +135,14 @@ def run(work,out,configs):
             dom=relational_kd_loss(sketch,photo,ts,tp,args.kd_temperature)
             mod=modality(features,cfg,batch[-1],grounding)
             if cfg.get('view'):
-                # The original sketch and photo are always used for domain KD.
-                from src.modality import sketch_view, view_loss
-                alt = model.encode_student_image(sketch_view(batch[1], cfg['view']), 'sketch')
-                mod = mod + cfg.get('view_weight', .5) * view_loss(alt, features, batch[-1], cfg)
+                if cfg['view'] != 'identity':
+                    raise ValueError('No input augmentation in the main study')
+                # Preserve the exact original-input control for reproducibility.
+                from src.modality import divergence, unit
+                alt = model.encode_student_image(batch[1], 'sketch')
+                a = unit(alt) @ unit(features[5].detach()).T
+                t = unit(ts.detach()) @ unit(features[7].detach()).T
+                mod = mod + cfg.get('view_weight', .5) * divergence(a/.02,t/.02)
             if cfg.get('transport'):
                 mod = mod + cfg['transport'] * transport_loss(features, fit, cfg.get('residual', True))
             loss=args.lambda_domain*dom+cfg.get("cm_weight",args.lambda_modality)*mod
@@ -187,7 +198,12 @@ def run(work,out,configs):
             results["runs"][name]=dict(config=cfg,seconds=time.time()-tick,domain=avg[0],modality=avg[1],**scores)
             (out/"metrics.json").write_text(json.dumps(results,indent=2))
             with torch.no_grad():torch._foreach_copy_(params,live)
-            print(name,smooth['map200'],smooth['p200'],flush=True)
+            print(name,scores['map200'],scores['p200'],flush=True)
+            current = joint_score(scores)
+            if cfg.get('early_stop') and best is not None and current < best:
+                results.setdefault('stopped', {})[key] = epoch + 1
+                break
+            best = current
     results["seconds"]=time.time()-started
     return results
 
