@@ -24,6 +24,20 @@ The 31 tests in this Colab run passed. The original evaluator replayed five chec
 
 Conditioning on incorrect image classes in the batch hurt the score. The single-pass shared target improves over `weight3` but increases zero-hit queries. Repeating the same input changes the result despite equivalent loss weights, so improvements of this scale need replication.
 
+## When text and retrieval disagree
+
+`src/compat.py` computes the tangent gradient of the original cross-domain loss for each image and projects it onto the text directions. A detached scalar tilt adjusts the text logits when the two gradients disagree. The directional derivative is monotone in this scalar. Its slope, up to scale, is the sum of the student and tilted teacher variances along this direction. Bisection is bounded, so extreme saturated rows can remain in conflict. This analysis is local to the feature gradient of the main text term. It provides no guarantee for the shared prompt update or auxiliary terms.
+
+All 34 Colab tests passed, including comparisons with autograd. Raw-image replay is recorded in `results/kd_aligncheck32_replay.json`.
+
+| Adjustment | Checkpoint | mAP@200 | P@200 | Zero hits |
+|---|---|---:|---:|---:|
+| Both modalities | align3 | 80.274 | 78.246 | 127 |
+| Both with pooling | alignpool3 | 80.875 | 78.538 | 163 |
+| Only sketch with pooling | alignsk3 | 80.926 | 78.710 | 152 |
+
+Compared with `once3`, `alignsk3` improves 12 of 21 class precision scores and reduces zero-hit queries from 176 to 152. The largest gains are saw (+2.47) and seagull (+1.81). The largest drops are pear (-1.59), songbird (-1.16) and scissors (-1.15). The aggregate gain is small (+0.006 mAP and +0.090 P).
+
 ## What is missing from the student
 
 `results/paired_pool.json` reports paired fast precision diagnostics. For `pool3`, disabling the sketch prompts reduces P from 78.65 to 55.48. Disabling the photo prompts gives 75.45. Both branches frozen give 33.84. The teacher has P at least .8 on 615 queries where `pool3` scores below .2. The largest teacher advantages by class occur on saw (+26.43), seagull (+25.12) and door (+24.87).

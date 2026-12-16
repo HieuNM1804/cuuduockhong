@@ -1,0 +1,33 @@
+{
+  "align": {
+    "lr": 0.05,
+    "epochs": 3,
+    "early_stop": true,
+    "sk_w": 1.5,
+    "exact": true,
+    "align": 1
+  },
+  "alignpool": {
+    "lr": 0.05,
+    "epochs": 3,
+    "early_stop": true,
+    "sk_w": 1.5,
+    "exact": true,
+    "align": 1,
+    "tail": 0.25,
+    "adaptive": false
+  },
+  "alignsk": {
+    "lr": 0.05,
+    "epochs": 3,
+    "early_stop": true,
+    "sk_w": 1.5,
+    "exact": true,
+    "align": 1,
+    "branches": [
+      "sk"
+    ],
+    "tail": 0.25,
+    "adaptive": false
+  }
+}

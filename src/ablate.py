@@ -186,7 +186,7 @@ def run(work,out,configs):
                     stats = captured.clone()
                 optimizer.step()
                 losses.append(stats)
-                if j>=cfg.get("start",300):
+                if cfg.get("diagnostic_avg",True) and j>=cfg.get("start",300):
                     with torch.no_grad():torch._foreach_lerp_(running,params,1./(j+1-cfg.get("start",300)))
             live=[x.detach().clone() for x in params]
             name=key+str(epoch+1)
@@ -195,11 +195,12 @@ def run(work,out,configs):
             scores,extra=retrieve(model,val,args.test_batch_size,cfg.get("exact",False))
             torch.save({k:p.detach().cpu() for k,p in model.named_parameters() if k in initial},out/(name+'.pt'))
             torch.save([t.cpu() for t in extra],work/(out.name+'_'+name+'.pt'))
-            with torch.no_grad(): torch._foreach_copy_(params,running)
-            smooth,aux=retrieve(model,val,args.test_batch_size,cfg.get('exact_avg',False))
-            torch.save([t.cpu() for t in aux],work/(out.name+'_'+name+'_avg.pt'))
-            torch.save({k:p.detach().cpu() for k,p in model.named_parameters() if k in initial},out/(name+'_avg.pt'))
-            results['runs'][name+'_avg']=dict(config=cfg,seconds=time.time()-tick,domain=avg[0],modality=avg[1],**smooth)
+            if cfg.get('diagnostic_avg',True):
+                with torch.no_grad(): torch._foreach_copy_(params,running)
+                smooth,aux=retrieve(model,val,args.test_batch_size,cfg.get('exact_avg',False))
+                torch.save([t.cpu() for t in aux],work/(out.name+'_'+name+'_avg.pt'))
+                torch.save({k:p.detach().cpu() for k,p in model.named_parameters() if k in initial},out/(name+'_avg.pt'))
+                results['runs'][name+'_avg']=dict(config=cfg,seconds=time.time()-tick,domain=avg[0],modality=avg[1],**smooth)
             results["runs"][name]=dict(config=cfg,seconds=time.time()-tick,domain=avg[0],modality=avg[1],**scores)
             (out/"metrics.json").write_text(json.dumps(results,indent=2))
             with torch.no_grad():torch._foreach_copy_(params,live)
