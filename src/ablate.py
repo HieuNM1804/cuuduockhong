@@ -118,7 +118,7 @@ def run(work,out,configs):
             photo,sketch,tp,ts=features[:4]
             dom=relational_kd_loss(sketch,photo,ts,tp,args.kd_temperature)
             mod=modality(features,cfg,batch[-1])
-            loss=args.lambda_domain*dom+args.lambda_modality*mod
+            loss=args.lambda_domain*dom+cfg.get("cm_weight",args.lambda_modality)*mod
             loss.backward()
             return torch.stack([dom.detach(),mod.detach()])
 

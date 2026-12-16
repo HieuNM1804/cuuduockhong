@@ -148,7 +148,9 @@ def loss_fn(args, features, labels=None):
     variant = getattr(args, 'modality_variant', 'base')
     if teacher_active and args.lambda_modality > 0 and variant != 'base':
         from src.modality import modality
-        cfg = dict(sk=args.sketch_text_kd_temperature, ph=args.photo_text_kd_temperature,
+        cfg = dict(semantic=args.semantic_weight if variant == 'semantic' else 0.,
+                   sem_temp=getattr(args, 'sem_temp', .04),
+                   sk=args.sketch_text_kd_temperature, ph=args.photo_text_kd_temperature,
                    cross_weight=getattr(args, 'tail_cross_weight', 0.),
                    adaptive=not getattr(args, 'tail_fixed_pool', False),
                    tail=args.tail_weight if variant in ('tail', 'both') else 0.,

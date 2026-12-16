@@ -84,6 +84,9 @@ def modality(features, cfg, labels=None):
         loss = divergence(s/temp, target, cfg.get("kl","sym"))
         terms.append(scale*loss)
     result = sum(terms)
+    if cfg.get('semantic'):
+        from src.semantic import semantic_loss
+        result = result + cfg['semantic'] * semantic_loss(features, labels, cfg)
     if cfg.get('tail',0):
         result = result + cfg["tail"]*transfer_alternatives(students,teachers,labels,cfg)
     if cfg.get('margin', 0):

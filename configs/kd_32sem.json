@@ -1,0 +1,1 @@
+{"sem":{"lr":0.1,"semantic":0.25,"sem_temp":0.04,"epochs":5,"decay":[3]},"sem2":{"lr":0.075,"semantic":0.5,"sem_temp":0.025,"sk":0.018,"ph":0.1,"cm_weight":1.5,"epochs":5,"decay":[3]}}

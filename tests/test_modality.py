@@ -54,10 +54,10 @@ class TestModality(unittest.TestCase):
     def test_variant_preserves_domain(self):
         args = SimpleNamespace(lambda_domain=2., lambda_modality=2., kd_temperature=.07,
                                photo_text_kd_temperature=.15, sketch_text_kd_temperature=.02,
-                               margin_weight=.4, tail_weight=.25)
+                               margin_weight=.4, tail_weight=.25, semantic_weight=.25)
         _, ref = loss_fn(args, self.x)
         reference = torch.autograd.grad(ref['domain_kd'], self.x[:2], retain_graph=True)
-        for variant in ('tail','margin','both'):
+        for variant in ('tail','margin','both','semantic'):
             args.modality_variant = variant
             total, parts = loss_fn(args, self.x, self.y)
             torch.testing.assert_close(ref['domain_kd'], parts['domain_kd'], rtol=0, atol=0)

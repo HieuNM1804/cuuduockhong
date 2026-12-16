@@ -322,7 +322,9 @@ if __name__ == "__main__":
         default="teacher_visual_student_visual_only",
     )
 
-    parser.add_argument('--modality_variant', choices=('base','tail','margin','both'), default='base')
+    parser.add_argument('--modality_variant', choices=('base','tail','margin','both','semantic'), default='base')
+    parser.add_argument('--semantic_weight', type=float, default=.25)
+    parser.add_argument('--sem_temp', type=float, default=.04)
     parser.add_argument('--tail_weight', type=float, default=.25)
     parser.add_argument('--tail_cross_weight', type=float, default=0.)
     parser.add_argument('--tail_fixed_pool', action='store_true')
@@ -330,6 +332,8 @@ if __name__ == "__main__":
     args = parser.parse_args()
     if not 0 <= args.tail_cross_weight <= 1:
         parser.error('Cross weight must be between 0 and 1.')
+    if args.semantic_weight < 0 or args.sem_temp <= 0:
+        parser.error('Invalid semantic weight or temperature.')
     if args.tail_weight < 0 or args.margin_weight < 0:
         parser.error('Distillation weights must be nonnegative.')
     if args.teacher_prompt_seed is None:
