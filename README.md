@@ -102,6 +102,19 @@ Each image receives a text target averaged with the opposite modality over examp
 
 The sharp conditional target increases P by 0.068 but reduces mAP by 0.030 relative to a class average. This is insufficient evidence to favor matching nearby instances.
 
+## Separate learning rates for sketch and photo prompts
+
+All four trials use original images and sketch weight 1.5. All 42 tests and the raw-image replay passed on Colab. See `results/kd_splitcheck32_replay.json`.
+
+| Sketch LR | Photo LR | Pooling | Checkpoint | mAP@200 | P@200 | Zero hits |
+|---:|---:|---|---|---:|---:|---:|
+| .05 | .005 | no | slowph3 | 80.028 | 77.855 | 153 |
+| .05 | .005 | yes | slowphpool2 | 80.610 | 78.549 | 163 |
+| .02 | .08 | no | slowsk2 | 80.185 | 78.211 | 149 |
+| .02 | .08 | yes | slowskpool2 | 80.745 | 78.523 | 141 |
+
+Pooling improves both learning-rate pairs. Neither pair exceeds the one-pass pooling control at a shared LR of .05.
+
 ## What is missing from the student
 
 `results/paired_pool.json` reports paired fast precision diagnostics. For `pool3`, disabling the sketch prompts reduces P from 78.65 to 55.48. Disabling the photo prompts gives 75.45. Both branches frozen give 33.84. The teacher has P at least .8 on 615 queries where `pool3` scores below .2. The largest teacher advantages by class occur on saw (+26.43), seagull (+25.12) and door (+24.87).

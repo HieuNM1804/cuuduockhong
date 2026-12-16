@@ -1,0 +1,42 @@
+{
+  "slowph": {
+    "sk_w": 1.5,
+    "epochs": 3,
+    "exact": true,
+    "early_stop": true,
+    "diagnostic_avg": false,
+    "lr": 0.05,
+    "photo_lr": 0.005
+  },
+  "slowphpool": {
+    "sk_w": 1.5,
+    "epochs": 3,
+    "exact": true,
+    "early_stop": true,
+    "diagnostic_avg": false,
+    "lr": 0.05,
+    "photo_lr": 0.005,
+    "tail": 0.25,
+    "adaptive": false
+  },
+  "slowsk": {
+    "sk_w": 1.5,
+    "epochs": 3,
+    "exact": true,
+    "early_stop": true,
+    "diagnostic_avg": false,
+    "lr": 0.02,
+    "photo_lr": 0.08
+  },
+  "slowskpool": {
+    "sk_w": 1.5,
+    "epochs": 3,
+    "exact": true,
+    "early_stop": true,
+    "diagnostic_avg": false,
+    "lr": 0.02,
+    "photo_lr": 0.08,
+    "tail": 0.25,
+    "adaptive": false
+  }
+}
