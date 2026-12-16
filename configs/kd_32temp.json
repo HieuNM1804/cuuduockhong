@@ -1,0 +1,26 @@
+{
+  "sharpteach": {
+    "lr": 0.05,
+    "tail": 0.25,
+    "adaptive": false,
+    "sk_t": 0.014,
+    "epochs": 3,
+    "exact": true
+  },
+  "softteach": {
+    "lr": 0.05,
+    "tail": 0.25,
+    "adaptive": false,
+    "sk_t": 0.028,
+    "epochs": 3,
+    "exact": true
+  },
+  "lowercm": {
+    "lr": 0.05,
+    "tail": 0.25,
+    "adaptive": false,
+    "cm_weight": 1,
+    "epochs": 3,
+    "exact": true
+  }
+}

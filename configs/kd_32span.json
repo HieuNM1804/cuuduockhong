@@ -1,0 +1,23 @@
+{
+  "span": {
+    "lr": 0.05,
+    "transport": 2.0,
+    "epochs": 3,
+    "exact": true
+  },
+  "full": {
+    "lr": 0.05,
+    "transport": 2.0,
+    "residual": false,
+    "epochs": 3,
+    "exact": true
+  },
+  "spanpool": {
+    "lr": 0.05,
+    "tail": 0.25,
+    "adaptive": false,
+    "transport": 2.0,
+    "epochs": 3,
+    "exact": true
+  }
+}

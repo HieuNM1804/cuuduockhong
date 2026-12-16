@@ -48,3 +48,20 @@ For each configuration we select an end-of-epoch checkpoint by maximizing `min(m
 | Ranking plus shared alternatives | 3 | rankpool2 | 80.651 | 78.467 |
 
 A text concept can rank images even when its own class is absent from a batch. `rank` transfers this ordering by applying symmetric KL over images per text column separately in each modality. It masks all literal matches. The combined objective underperformed `pool3`. Pooling alone also improved over the one-token control (+0.203 mAP, +0.318 P before rounding the table). These are single-seed comparisons.
+
+## Projection, temperature and prompt capacity
+
+`results/kd_tune32_replay.json` contains eight checkpoints re-encoded from raw images. All 28 tests passed in this Colab run. Same LR .05, three epochs, seed 42 and original domain loss. Unless specified, the student has three tokens per layer per branch.
+
+| Modality objective | Checkpoint | mAP@200 | P@200 |
+|---|---|---:|---:|
+| Transfer orthogonal to text contrasts | span2 | 79.737 | 77.655 |
+| Transfer full projected features | full2 | 80.314 | 78.325 |
+| Orthogonal transfer plus pooling | spanpool2 | 79.628 | 77.640 |
+| Original with nine tokens | nine2 | 80.632 | 78.345 |
+| Pooling with nine tokens | ninepool2 | 79.825 | 77.568 |
+| Pooling with teacher sketch T=.014 | sharpteach3 | 80.417 | 78.322 |
+| Pooling with teacher sketch T=.028 | softteach2 | 80.435 | 78.325 |
+| Pooling with modality weight 1 | lowercm2 | 80.326 | 78.217 |
+
+`src/transport.py` uses an orthogonal Procrustes fit on epoch-one training views from both branches. It aligns frozen teacher representations with unprompted student coordinates. Requiring agreement in the complement of the text span performed worse than transferring all projected features. Increasing the number of tokens reversed the gain from pooling. The three-token setting remains the strongest of the matched pooling variants.

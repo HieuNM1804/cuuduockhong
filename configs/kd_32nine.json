@@ -1,0 +1,17 @@
+{
+  "nine": {
+    "lr": 0.05,
+    "tokens": 9,
+    "base": true,
+    "epochs": 3,
+    "exact": true
+  },
+  "ninepool": {
+    "lr": 0.05,
+    "tokens": 9,
+    "tail": 0.25,
+    "adaptive": false,
+    "epochs": 3,
+    "exact": true
+  }
+}
