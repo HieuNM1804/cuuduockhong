@@ -1,0 +1,183 @@
+"""Matched B/32 ablations with fresh photo sampling from epoch two."""
+import os
+os.environ["CUBLAS_WORKSPACE_CONFIG"] = ":4096:8"
+import json
+import hashlib
+import time
+from pathlib import Path
+from types import SimpleNamespace
+
+import torch
+from torch.nn import functional as F
+from src.model import CustomCLIP, _load_clip_model, _retrieval_metrics
+from src.train import seed_everything, get_loaders
+from src.losses import relational_kd_loss
+from src.modality import modality
+
+
+def settings(root, cache):
+    return SimpleNamespace(
+        root=str(root), dataset="sketchy_2", eval_protocol="zs", max_size=224,
+        seed=42, n_ctx_visual=3, prompt_depth=12, backbone="ViT-B/32",
+        workers=8, batch_size=64, test_batch_size=1024, lr=.11, momentum=.95,
+        weight_decay=1e-4, teacher_cache_path=str(cache), rebuild_teacher_cache=False,
+        teacher_pretrain_epochs=1, teacher_pretrain_batch_size=64,
+        teacher_n_ctx_visual=9, teacher_prompt_depth=12, teacher_prompt_std=.02,
+        teacher_prompt_lr=.03, teacher_prompt_seed=42, teacher_prompt_gradient_checkpointing=True,
+        teacher_momentum=.9, teacher_weight_decay=.001, teacher_triplet_margin=.3,
+        teacher_scheduler_step_size=5, teacher_scheduler_gamma=.1, lambda_teacher_retrieval=1.5,
+        lambda_domain=2., lambda_modality=2., kd_temperature=.07,
+        photo_text_kd_temperature=.15, sketch_text_kd_temperature=.02,
+    )
+
+
+def cached_pairs(loader, path):
+    # Materialize exactly epoch zero in the original order. CLIP casts inputs to half.
+    if path.exists():
+        return [v.cuda() for v in torch.load(path,weights_only=True,mmap=True,map_location="cpu")]
+    buffers = None
+    for j,batch in enumerate(loader):
+        if buffers is None:
+            buffers = [torch.empty((len(loader),*x.shape),dtype=torch.half if i<2 else x.dtype)
+                       for i,x in enumerate(batch)]
+        for v,x in zip(buffers,batch):
+            v[j].copy_(x)
+    torch.save(buffers,path.with_suffix(".tmp"))
+    path.with_suffix(".tmp").replace(path)
+    return [v.cuda() for v in buffers]
+
+
+@torch.no_grad()
+def retrieve(model, val, batch, exact=False):
+    model.eval()
+    a,y,b,z = val
+    q,g = [torch.cat([model.encode_student_image(t,mod) for t in x.split(batch)])
+           for x,mod in [(a,'sketch'),(b,'photo')]]
+    sim = F.normalize(q.float(),dim=-1) @ F.normalize(g.float(),dim=-1).T
+    ids = sim.topk(200).indices
+    hits = (z[ids]==y[:,None]).float()
+    ranks = torch.arange(1,201,device=q.device)
+    ap = ((hits.cumsum(1)/ranks)*hits).sum(1)/hits.sum(1).clamp_min(1)
+    p = hits.mean(1)
+    scores=dict(map200=ap.mean().item(),p200=p.mean().item(),zero=(p==0).sum().item(),
+                low=(p<.2).sum().item(),per_class=[p[y==i].mean().item() for i in range(21)])
+    if exact:
+        m,r,_,_ = _retrieval_metrics(q,g,y,z,'sketchy_2')
+        scores.update(repo_map=m.item(),repo_p=r.item())
+    return scores,(q,g,ids,ap,p)
+
+
+def run(work,out,configs):
+    started=time.time()
+    cache=work/'teacher.ckpt'
+    digest=hashlib.sha256(cache.read_bytes()).hexdigest()
+    assert digest=="51d74cccde71f1c1b8944a2939811a5f23435b4f854e27cffe5971894c865d3f"
+    args=settings((work/'root').read_text().strip(),cache)
+    backbones={cfg.get('backbone',args.backbone) for cfg in configs.values()}
+    args.backbone, = backbones
+    args.n_ctx_visual, = {cfg.get('tokens',3) for cfg in configs.values()}
+    train,vsk,vph=get_loaders(args)
+    assert len(vsk.dataset)==12694 and len(vph.dataset)==12552 and len(train)==899
+    assert args.backbone=="ViT-B/32"
+    seed_everything(42)
+    clip=_load_clip_model(args.backbone)
+    model=CustomCLIP(args,clip,train.dataset.all_categories)
+    model._load_persistent_teacher_cache(train.dataset)
+    model.cuda()
+    initial={k:x.clone() for k,x in model.named_parameters() if x.requires_grad}
+    assert all('visual_prompt' in n for n in initial)
+    pairs = cached_pairs(train, work/('pairs_'+digest[:8]+'.pt'))
+    args.momentum = .9
+    args.lr = .1
+    if (work/'val.pt').exists():
+        val = torch.load(work/'val.pt',map_location='cuda',weights_only=True)
+    else:
+        def collect(loader):
+            batches = [(x.half(), y) for x,y in loader]
+            return [torch.cat(items).cuda() for items in zip(*batches)]
+        val = (*collect(vsk), *collect(vph))
+        torch.save([v.cpu() for v in val], work/'val.tmp')
+        (work/'val.tmp').replace(work/'val.pt')
+    assert len(val[1])==12694 and len(val[3])==12552
+    out.mkdir(exist_ok=True, parents=True)
+    results=dict(settings=vars(args),teacher_sha256=digest,classes=vsk.dataset.unseen_classes,
+                 trainable=sum(x.numel() for x in initial.values()),runs={})
+    for key,cfg in configs.items():
+        tick=time.time()
+        seed_everything(42)
+        params=[p for p in model.parameters() if p.requires_grad]
+        with torch.no_grad():
+            for k,x in model.named_parameters():
+                if k in initial: x.copy_(initial[k])
+        model.train()
+        optimizer=torch.optim.SGD(params,lr=cfg.get("lr",args.lr),momentum=cfg.get("momentum", args.momentum),weight_decay=args.weight_decay)
+        losses=[]
+        def forward_backward(batch):
+            optimizer.zero_grad(set_to_none=True)
+            features=model(batch)
+            photo,sketch,tp,ts=features[:4]
+            dom=relational_kd_loss(sketch,photo,ts,tp,args.kd_temperature)
+            mod=modality(features,cfg,batch[-1])
+            loss=args.lambda_domain*dom+args.lambda_modality*mod
+            loss.backward()
+            return torch.stack([dom.detach(),mod.detach()])
+
+        for epoch in range(cfg.get("epochs",5)):
+            train.sampler.epoch = epoch
+            model.train()
+            losses=[]
+            if epoch in cfg.get("decay",[]): optimizer.param_groups[0]["lr"] *= .2
+            running=[p.detach().clone() for p in params]
+            graph = None
+            static = None
+            batches = zip(*pairs) if epoch==0 else ([x.cuda(non_blocking=True) for x in batch] for batch in train)
+            for j,batch in enumerate(batches):
+                if not cfg.get('graph') or j<4:
+                    if cfg.get('graph'):
+                        side = torch.cuda.Stream()
+                        side.wait_stream(torch.cuda.current_stream())
+                        with torch.cuda.stream(side):
+                            stats = forward_backward(batch)
+                        torch.cuda.current_stream().wait_stream(side)
+                    else:
+                        stats = forward_backward(batch)
+                else:
+                    if graph is None:
+                        static = [x.clone() for x in batch]
+                        graph = torch.cuda.CUDAGraph()
+                        with torch.cuda.graph(graph):
+                            captured = forward_backward(static)
+                    else:
+                        for buf,x in zip(static,batch):
+                            buf.copy_(x)
+                    graph.replay()
+                    stats = captured.clone()
+                optimizer.step()
+                losses.append(stats)
+                if j>=cfg.get("start",300):
+                    with torch.no_grad():torch._foreach_lerp_(running,params,1./(j+1-cfg.get("start",300)))
+            live=[x.detach().clone() for x in params]
+            name=key+str(epoch+1)
+            avg=torch.stack(losses).mean(0).tolist()
+            assert all(torch.isfinite(p).all() for p in params)
+            scores,extra=retrieve(model,val,args.test_batch_size,cfg.get("exact",False))
+            torch.save({k:p.detach().cpu() for k,p in model.named_parameters() if k in initial},out/(name+'.pt'))
+            torch.save([t.cpu() for t in extra],work/(out.name+'_'+name+'.pt'))
+            with torch.no_grad(): torch._foreach_copy_(params,running)
+            smooth,aux=retrieve(model,val,args.test_batch_size,cfg.get('exact_avg',False))
+            torch.save([t.cpu() for t in aux],work/(out.name+'_'+name+'_avg.pt'))
+            torch.save({k:p.detach().cpu() for k,p in model.named_parameters() if k in initial},out/(name+'_avg.pt'))
+            results['runs'][name+'_avg']=dict(config=cfg,seconds=time.time()-tick,domain=avg[0],modality=avg[1],**smooth)
+            results["runs"][name]=dict(config=cfg,seconds=time.time()-tick,domain=avg[0],modality=avg[1],**scores)
+            (out/"metrics.json").write_text(json.dumps(results,indent=2))
+            with torch.no_grad():torch._foreach_copy_(params,live)
+            print(name,smooth['map200'],smooth['p200'],flush=True)
+    results["seconds"]=time.time()-started
+    return results
+
+
+if __name__=='__main__':
+    import sys
+    w,d,cfg=map(Path,sys.argv[1:])
+    result=run(w,d,json.loads(cfg.read_text()))
+    (d/'metrics.json').write_text(json.dumps(result,indent=2))

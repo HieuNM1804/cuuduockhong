@@ -1,0 +1,110 @@
+"""Seen-only image/text distillation. No inference-time text or extra parameters."""
+import torch
+from torch.nn import functional as F
+from src.losses import image_text_kd_loss
+
+
+def unit(x):
+    return F.normalize(x.float(), dim=-1)
+
+
+def divergence(student, target, kind="sym", weights=None):
+    s = F.log_softmax(student.float(), -1)
+    t = F.log_softmax(target.detach().float(), -1)
+    forward = (t.exp() * (t - s)).sum(-1)
+    backward = (s.exp() * (s - t)).sum(-1)
+    values = {"sym": (forward+backward)*.5, "forward": forward, "reverse": backward}[kind]
+    if weights is not None:
+        values = values * weights.detach()
+    return values.mean()
+
+
+def transfer_alternatives(student, teacher, labels, cfg):
+    """Leave the seen class out; estimate transferable alternatives using both views.
+
+    Row i is paired by CATEGORY, not by instance. The two input lists contain
+    [sketch->sketch text, photo->photo text] cosine matrices over seen classes.
+    """
+    temp = cfg.get("tail_temp", .035)
+    n = student[0].size(1)
+    if n < 2 or temp <= 0:
+        raise ValueError('Alternative distillation needs two classes and a positive temperature.')
+    # Gather, do not multiply a zero probability by -inf in the reverse KL.
+    cols = torch.arange(n-1, device=labels.device)[None]
+    cols = cols + (cols >= labels[:, None]).long()
+    def remove_true(scores):
+        return scores.gather(1, cols)
+
+    ts, tp = [remove_true(t.detach())/temp for t in teacher]
+    ss, sp = [remove_true(s)/temp for s in student]
+    # Shared confusions are useful only where the two distributions overlap.
+    gate = ((ts.log_softmax(-1)+tp.log_softmax(-1))*.5).exp().sum(-1, keepdim=True)
+    strength = cfg.get("cross_weight", 1.) * (gate if cfg.get("adaptive", True) else 1.)
+    pooled = (ts+tp)*.5
+    targets = [t.lerp(pooled,strength) for t in (ts,tp)]
+    return sum(divergence(s,t,cfg.get("tail_kl","sym"))
+               for s,t in zip([ss,sp],targets))
+
+
+def modality(features, cfg, labels=None):
+    photo, sketch, tp, ts, _, ss, sp, tts, ttp = features
+    if cfg.get("off"):
+        return photo.new_zeros((), dtype=torch.float32)
+    if cfg.get('margin') or cfg.get('tail'):
+        if labels is None or cfg.get('base'):
+            raise ValueError('Additional distillation requires labels and the configurable branch.')
+    terms, students, teachers = [], [], []
+    for name, x, tx, a, ta, other_a, other_ta, temp in (
+        ("sk", sketch, ts, ss, tts, sp, ttp, .02),
+        ("ph", photo, tp, sp, ttp, ss, tts, .15),
+    ):
+        scale = cfg.get(name+"_w", 1.)
+        temp = cfg.get(name, temp)
+        if cfg.get("base"):
+            terms.append(image_text_kd_loss(x, a, tx, ta, temp))
+            continue
+        S, T = unit(x), unit(tx.detach())
+        A, B = unit(a), unit(ta)
+        mix = cfg.get("mix", 0.)
+        sa = unit((1-mix)*A + mix*unit(other_a))
+        tb = unit((1-mix)*B + mix*unit(other_ta))
+        s, t = S @ sa.T, T @ tb.T
+        students.append(s)
+        teachers.append(t)
+        method = cfg.get("method", "kl")
+        if method == "standard":
+            s = s / s.std(-1,keepdim=True).clamp_min(1e-5)
+            t = t / t.std(-1,keepdim=True).clamp_min(1e-5)
+        t_temp = cfg.get(name+"_t",temp)
+        target = t/t_temp
+        if method == "cross":
+            # Route evidence through the opposite teacher's fixed text basis.
+            opposite = T @ unit(other_ta).T
+            target = (target + opposite/t_temp)*.5
+        loss = divergence(s/temp, target, cfg.get("kl","sym"))
+        terms.append(scale*loss)
+    result = sum(terms)
+    if cfg.get('tail',0):
+        result = result + cfg["tail"]*transfer_alternatives(students,teachers,labels,cfg)
+    if cfg.get('margin', 0):
+        result = result + cfg['margin'] * sum(
+            margin_transfer(s,t,labels,cfg) for s,t in zip(students,teachers))
+    return result
+
+
+def margin_transfer(s, t, labels, cfg):
+    """One-sided pairwise supervision from a reliable teacher on seen text.
+
+    Only repair gaps that fall short of the teacher. The detached student
+    selects difficult competitors. No instance matching across modalities.
+    """
+    y = labels[:, None]
+    with torch.no_grad():
+        t = t.detach().float()
+        candidates = s.detach().scatter(1, y, -torch.inf).topk(
+            min(cfg.get('competitors', 8), s.shape[1]-1), dim=1).indices
+        advantage = t.gather(1, y) - t.gather(1, candidates)
+        confidence = torch.sigmoid(advantage / .02)
+        desired = advantage.clamp(0., cfg.get('cap', .10))
+    gap = s.gather(1, y) - s.gather(1, candidates)
+    return (confidence * F.relu((desired-gap)/.04).square()).mean()

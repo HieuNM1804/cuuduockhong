@@ -1,0 +1,49 @@
+{
+  "base": {
+    "base": true,
+    "epochs": 1,
+    "momentum": 0.95,
+    "lr": 0.11
+  },
+  "tail_self": {
+    "tail": 0.5,
+    "cross_weight": 0,
+    "epochs": 1,
+    "momentum": 0.95,
+    "lr": 0.11
+  },
+  "tail_both": {
+    "tail": 0.5,
+    "epochs": 1,
+    "momentum": 0.95,
+    "lr": 0.11
+  },
+  "tail_only": {
+    "tail": 0.6,
+    "sk_w": 0,
+    "ph_w": 0,
+    "epochs": 1,
+    "momentum": 0.95,
+    "lr": 0.11
+  },
+  "low_lr": {
+    "base": true,
+    "lr": 0.015,
+    "epochs": 1,
+    "momentum": 0.95
+  },
+  "slow_tail": {
+    "lr": 0.015,
+    "tail": 0.25,
+    "epochs": 1,
+    "momentum": 0.95
+  },
+  "sk_soft": {
+    "sk": 0.032,
+    "sk_t": 0.022,
+    "ph": 0.15,
+    "epochs": 1,
+    "momentum": 0.95,
+    "lr": 0.11
+  }
+}

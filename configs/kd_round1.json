@@ -1,0 +1,59 @@
+{
+  "baseline": {
+    "base": true,
+    "epochs": 1,
+    "momentum": 0.95,
+    "lr": 0.11
+  },
+  "domain": {
+    "off": true,
+    "epochs": 1,
+    "momentum": 0.95,
+    "lr": 0.11
+  },
+  "soft": {
+    "sk": 0.05,
+    "ph": 0.05,
+    "epochs": 1,
+    "momentum": 0.95,
+    "lr": 0.11
+  },
+  "photo": {
+    "sk_w": 0,
+    "ph": 0.02,
+    "epochs": 1,
+    "momentum": 0.95,
+    "lr": 0.11
+  },
+  "sharp": {
+    "sk": 0.02,
+    "ph": 0.02,
+    "epochs": 1,
+    "momentum": 0.95,
+    "lr": 0.11
+  },
+  "forward": {
+    "kl": "forward",
+    "sk": 0.02,
+    "ph": 0.04,
+    "epochs": 1,
+    "momentum": 0.95,
+    "lr": 0.11
+  },
+  "norm": {
+    "method": "standard",
+    "sk": 0.6,
+    "ph": 0.6,
+    "epochs": 1,
+    "momentum": 0.95,
+    "lr": 0.11
+  },
+  "blend": {
+    "mix": 0.5,
+    "sk": 0.035,
+    "ph": 0.035,
+    "epochs": 1,
+    "momentum": 0.95,
+    "lr": 0.11
+  }
+}

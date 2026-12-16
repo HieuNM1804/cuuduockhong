@@ -1,0 +1,28 @@
+{
+  "control": {
+    "lr": 0.015,
+    "tail": 0.25,
+    "epochs": 1,
+    "momentum": 0.95
+  },
+  "margin": {
+    "lr": 0.015,
+    "tail": 0.25,
+    "margin": 0.4,
+    "epochs": 1,
+    "momentum": 0.95
+  },
+  "gap": {
+    "lr": 0.015,
+    "margin": 1.0,
+    "epochs": 1,
+    "momentum": 0.95
+  },
+  "cool": {
+    "lr": 0.004,
+    "margin": 0.4,
+    "tail": 0.25,
+    "epochs": 1,
+    "momentum": 0.95
+  }
+}

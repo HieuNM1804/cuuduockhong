@@ -1,0 +1,11 @@
+torch
+torchvision
+open-clip-torch
+pytorch-lightning
+torchmetrics
+numpy
+pillow
+ftfy
+regex
+tqdm
+tensorboard

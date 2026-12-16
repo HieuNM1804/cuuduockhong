@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+*.ckpt
+*.pt
+*.bin
+*.conf
+.env
+*.pdf
+*.png
+*.jpg
+.DS_Store
+*.log

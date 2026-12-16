@@ -1,0 +1,22 @@
+{
+  "paper": {
+    "lr": 0.1,
+    "base": true
+  },
+  "tail": {
+    "lr": 0.1,
+    "tail": 0.25,
+    "cross_weight": 0.0,
+    "decay": [
+      3
+    ]
+  },
+  "pool": {
+    "lr": 0.05,
+    "tail": 0.25,
+    "adaptive": false,
+    "decay": [
+      3
+    ]
+  }
+}
