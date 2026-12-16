@@ -1,0 +1,42 @@
+{
+  "cooler": {
+    "lr": 0.035,
+    "sk_w": 1.5,
+    "epochs": 3,
+    "early_stop": true,
+    "diagnostic_avg": false,
+    "exact": true,
+    "adaptive": false,
+    "tail": 0.25,
+    "tail_temp": 0.022
+  },
+  "firmer": {
+    "lr": 0.035,
+    "sk_w": 1.5,
+    "epochs": 3,
+    "early_stop": true,
+    "diagnostic_avg": false,
+    "exact": true,
+    "adaptive": false,
+    "tail": 0.75
+  },
+  "regular": {
+    "lr": 0.035,
+    "sk_w": 1.5,
+    "epochs": 3,
+    "early_stop": true,
+    "diagnostic_avg": false,
+    "exact": true,
+    "adaptive": false,
+    "tail": 0.25
+  },
+  "reference": {
+    "lr": 0.035,
+    "sk_w": 1.5,
+    "epochs": 3,
+    "early_stop": true,
+    "diagnostic_avg": false,
+    "exact": true,
+    "adaptive": false
+  }
+}

@@ -164,6 +164,19 @@ All 47 tests passed on Colab. See `results/kd_feedbackcheck32_replay.json` for r
 | Output with feedback | feedend2 | 80.932 | 78.764 | 143 |
 | Block 8 without feedback | onlymid1 | 79.598 | 77.357 | 126 |
 
+## Strength and temperature of the alternatives loss
+
+All four runs use a single pass, LR .035, three visual prompts and a sketch coefficient of 1.5. The strongest transfer setting improved mAP by 0.447 points and P by 0.345 over its matched control. All four reached their best joint score at epoch two. The stronger term also increased the number of zero-hit queries, from 128 to 155.
+
+All 47 tests passed on Colab. See `results/kd_intensitycheck32_replay.json` for raw-image verification.
+
+| Setting | Checkpoint | mAP@200 | P@200 | Zero hits |
+|---|---|---:|---:|---:|
+| Weight .25 and T .022 | cooler2 | 80.637 | 78.513 | 170 |
+| Weight .75 and T .035 | firmer2 | 80.919 | 78.724 | 155 |
+| Weight .25 and T .035 | regular2 | 80.538 | 78.496 | 149 |
+| No alternatives | reference2 | 80.472 | 78.379 | 128 |
+
 ## What is missing from the student
 
 `results/paired_pool.json` reports paired fast precision diagnostics. For `pool3`, disabling the sketch prompts reduces P from 78.65 to 55.48. Disabling the photo prompts gives 75.45. Both branches frozen give 33.84. The teacher has P at least .8 on 615 queries where `pool3` scores below .2. The largest teacher advantages by class occur on saw (+26.43), seagull (+25.12) and door (+24.87).
