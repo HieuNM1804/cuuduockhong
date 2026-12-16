@@ -1,0 +1,37 @@
+{
+  "gallery": {
+    "lr": 0.05,
+    "epochs": 3,
+    "early_stop": true,
+    "sk_w": 1.5,
+    "exact": true,
+    "gallery": 0.5
+  },
+  "preserve": {
+    "lr": 0.05,
+    "epochs": 3,
+    "early_stop": true,
+    "sk_w": 1.5,
+    "exact": true,
+    "gallery": 1.0
+  },
+  "mass": {
+    "lr": 0.05,
+    "epochs": 3,
+    "early_stop": true,
+    "sk_w": 1.5,
+    "exact": true,
+    "gallery": 0.5,
+    "keep_mass": false
+  },
+  "gallerypool": {
+    "lr": 0.05,
+    "epochs": 3,
+    "early_stop": true,
+    "sk_w": 1.5,
+    "exact": true,
+    "gallery": 0.5,
+    "tail": 0.25,
+    "adaptive": false
+  }
+}

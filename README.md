@@ -38,6 +38,21 @@ All 34 Colab tests passed, including comparisons with autograd. Raw-image replay
 
 Compared with `once3`, `alignsk3` improves 12 of 21 class precision scores and reduces zero-hit queries from 176 to 152. The largest gains are saw (+2.47) and seagull (+1.81). The largest drops are pear (-1.59), songbird (-1.16) and scissors (-1.15). The aggregate gain is small (+0.006 mAP and +0.090 P).
 
+## Gallery evidence for text distillation
+
+The teacher ranks each of the 104 seen classes by mean sketch-to-photo cosine similarity over its training photos. We calibrate these scores to the teacher text logits using the mean and standard deviation over incorrect classes. The target interpolates both sets of logits. The fixed-mass variant shifts the incorrect logits to keep the teacher probability of the correct class unchanged. The gallery and the teacher are absent at inference.
+
+All 36 Colab tests passed. See `results/kd_gallerycheck32_replay.json` for raw-image replay.
+
+| Gallery contribution | Best checkpoint | mAP@200 | P@200 | Zero hits |
+|---|---|---:|---:|---:|
+| 50%, fixed mass | gallery2 | 80.238 | 78.184 | 144 |
+| 100%, fixed mass | preserve3 | 80.410 | 78.269 | 156 |
+| 50%, free mass | mass3 | 80.906 | 78.650 | 162 |
+| 50%, fixed mass with pooling | gallerypool3 | 80.478 | 78.260 | 160 |
+
+Releasing the correct-class probability outperformed the matched fixed-mass objective by 0.668 mAP and 0.466 P. The improvement over `weight3` is 0.519 mAP and 0.351 P. It still trails `ident3` in both metrics.
+
 ## What is missing from the student
 
 `results/paired_pool.json` reports paired fast precision diagnostics. For `pool3`, disabling the sketch prompts reduces P from 78.65 to 55.48. Disabling the photo prompts gives 75.45. Both branches frozen give 33.84. The teacher has P at least .8 on 615 queries where `pool3` scores below .2. The largest teacher advantages by class occur on saw (+26.43), seagull (+25.12) and door (+24.87).

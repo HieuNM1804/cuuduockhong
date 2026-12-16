@@ -139,6 +139,9 @@ def run(work,out,configs):
             photo,sketch,tp,ts=features[:4]
             dom=relational_kd_loss(sketch,photo,ts,tp,args.kd_temperature)
             mod=modality(features,cfg,batch[-1],grounding)
+            if cfg.get('exchange'):
+                from src.prompt_transfer import exchanged_sketch
+                mod = mod + cfg.get('exchange_weight',.5) * exchanged_sketch(model,batch[1],features,cfg)
             if cfg.get('view'):
                 if cfg['view'] != 'identity':
                     raise ValueError('No input augmentation in the main study')
