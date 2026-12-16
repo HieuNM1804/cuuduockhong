@@ -1,0 +1,32 @@
+{
+  "center": {
+    "lr": 0.05,
+    "tail": 0.25,
+    "adaptive": false,
+    "epochs": 3,
+    "exact": true,
+    "early_stop": true,
+    "diagnostic_avg": false,
+    "exchange": "center"
+  },
+  "mean": {
+    "lr": 0.05,
+    "tail": 0.25,
+    "adaptive": false,
+    "epochs": 3,
+    "exact": true,
+    "early_stop": true,
+    "diagnostic_avg": false,
+    "exchange": "mean"
+  },
+  "swap": {
+    "lr": 0.05,
+    "tail": 0.25,
+    "adaptive": false,
+    "epochs": 3,
+    "exact": true,
+    "early_stop": true,
+    "diagnostic_avg": false,
+    "exchange": "swap"
+  }
+}

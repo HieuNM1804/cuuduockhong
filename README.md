@@ -66,6 +66,18 @@ All four settings use a single forward pass per modality and sketch coefficient 
 
 Pooling improves both metrics at .02 (+0.508 mAP and +0.253 P) but has mixed effects at .008 (-0.023 mAP and +0.017 P).
 
+## Sharing deep prompt information
+
+The extra sketch text objective uses the unmodified sketch. Only this auxiliary branch changes how the final six layers obtain prompts. Retrieval continues to use the original prompt banks. Colab passed 39 tests. The original evaluator replayed the selected checkpoints in `results/kd_exchangecheck32_replay.json`.
+
+| Change to sketch tokens | Checkpoint | mAP@200 | P@200 | Zero hits |
+|---|---|---:|---:|---:|
+| Replace mean with photo mean | center2 | 80.294 | 77.877 | 151 |
+| Move halfway to photo mean | mean2 | 80.266 | 78.101 | 160 |
+| Use all photo tokens | swap1 | 79.734 | 77.507 | 138 |
+
+Swapping tokens stopped after the second epoch because its score declined. None of these variants improved over `ident3`.
+
 ## What is missing from the student
 
 `results/paired_pool.json` reports paired fast precision diagnostics. For `pool3`, disabling the sketch prompts reduces P from 78.65 to 55.48. Disabling the photo prompts gives 75.45. Both branches frozen give 33.84. The teacher has P at least .8 on 615 queries where `pool3` scores below .2. The largest teacher advantages by class occur on saw (+26.43), seagull (+25.12) and door (+24.87).
