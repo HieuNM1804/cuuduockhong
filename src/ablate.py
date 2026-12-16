@@ -102,6 +102,11 @@ def run(work,out,configs):
         from src.transport import train_transport, transport_loss
         model.eval()
         fit = train_transport(model, pairs)
+    if any(cfg.get('gallery') for cfg in configs.values()):
+        from src.gallery import seen_gallery
+        if grounding is None:
+            grounding = {}
+        grounding['gallery'] = seen_gallery(train.dataset)
     args.momentum = .9
     args.lr = .1
     if (work/'val.pt').exists():

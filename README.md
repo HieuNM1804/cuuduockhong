@@ -10,6 +10,20 @@ Best raw-image replay so far is **81.302 mAP@200 and 79.040 P@200** for `ident3`
 
 Among 22 completed configurations with at least three epochs through `ident`, 18 peaked at epoch 2 and four at epoch 3. Seven had observations after their first decline and none set another record. We use a three-epoch cap for screening and enable `early_stop` to stop at the first decline in the joint criterion in new configurations. Each score is test-selected.
 
+## Retrieval-conditioned text targets
+
+The 31 tests in this Colab run passed. The original evaluator replayed five checkpoints from raw images. See `results/kd_routes32_replay.json`. All runs below use LR .05, three tokens, and coefficient 1.5 for the sketch text objective. The domain loss is unchanged.
+
+| Setting | Selected | mAP@200 | P@200 | Zero hits |
+|---|---|---:|---:|---:|
+| Higher sketch coefficient | weight3 | 80.387 | 78.300 | 133 |
+| Shared alternatives, single forward | once3 | 80.920 | 78.620 | 176 |
+| Shared alternatives, repeated original sketch | ident3 | 81.302 | 79.040 | 152 |
+| Retrieval-conditioned targets, T=.07 | route2 | 80.395 | 78.320 | 175 |
+| Retrieval-conditioned targets, T=.035 | local2 | 80.103 | 78.118 | 158 |
+
+Conditioning on incorrect image classes in the batch hurt the score. The single-pass shared target improves over `weight3` but increases zero-hit queries. Repeating the same input changes the result despite equivalent loss weights, so improvements of this scale need replication.
+
 ## What is missing from the student
 
 `results/paired_pool.json` reports paired fast precision diagnostics. For `pool3`, disabling the sketch prompts reduces P from 78.65 to 55.48. Disabling the photo prompts gives 75.45. Both branches frozen give 33.84. The teacher has P at least .8 on 615 queries where `pool3` scores below .2. The largest teacher advantages by class occur on saw (+26.43), seagull (+25.12) and door (+24.87).

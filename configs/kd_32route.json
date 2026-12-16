@@ -1,0 +1,33 @@
+{
+  "weight": {
+    "lr": 0.05,
+    "sk_w": 1.5,
+    "epochs": 3,
+    "exact": true
+  },
+  "once": {
+    "lr": 0.05,
+    "sk_w": 1.5,
+    "tail": 0.25,
+    "adaptive": false,
+    "epochs": 3,
+    "exact": true
+  },
+  "route": {
+    "lr": 0.05,
+    "sk_w": 1.5,
+    "tail": 0.25,
+    "route": 1,
+    "epochs": 3,
+    "exact": true
+  },
+  "local": {
+    "lr": 0.05,
+    "sk_w": 1.5,
+    "tail": 0.25,
+    "route": 1,
+    "route_temp": 0.035,
+    "epochs": 3,
+    "exact": true
+  }
+}

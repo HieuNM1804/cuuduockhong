@@ -56,6 +56,9 @@ def modality(features, cfg, labels=None, grounding=None):
         if labels is None or cfg.get('base'):
             raise ValueError('Additional distillation requires labels and the configurable branch.')
     terms, students, teachers = [], [], []
+    if cfg.get('align'):
+        from src.compat import text_cost, reconcile
+        costs = text_cost(features)
     for name, x, tx, a, ta, other_a, other_ta, temp in (
         ("sk", sketch, ts, ss, tts, sp, ttp, .02),
         ("ph", photo, tp, sp, ttp, ss, tts, .15),
@@ -88,6 +91,12 @@ def modality(features, cfg, labels=None, grounding=None):
             # Route evidence through the opposite teacher's fixed text basis.
             opposite = T @ unit(other_ta).T
             target = (target + opposite/t_temp)*.5
+        if cfg.get('gallery') and name=='sk':
+            from src.gallery import gallery_target
+            target = gallery_target(target,tx,grounding['gallery'],labels,cfg['gallery'],cfg.get('keep_mass',True))
+        if cfg.get('align') and name in cfg.get('branches', ['sk','ph']):
+            cost = costs[0 if name=='sk' else 1]
+            target = target.lerp(reconcile(s/temp, target, cost), float(cfg['align']))
         loss = divergence(s/temp, target, cfg.get("kl","sym"))
         terms.append(scale*loss)
     result = sum(terms)
