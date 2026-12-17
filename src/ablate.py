@@ -224,6 +224,11 @@ def run(work,out,configs):
         if resident is None:
             raise ValueError('Response needs the training feature bank')
         responses,results['response_stats']=response_table(resident,model.get_teacher_text_features()[0],modes)
+    modes={c['inbound'] for c in configs.values() if c.get('inbound')}
+    if modes:
+        from src.inbound import Inbound
+        inbound=Inbound(resident,grounding['photo_bank'],modes)
+        results['inbound_stats']=inbound.stats
     for key,cfg in configs.items():
         best = None
         transfer = None
@@ -326,6 +331,11 @@ def run(work,out,configs):
                     raise ValueError('Frozen targets require current indices')
                 indices = resident.orders[epoch][:,j]
                 mod = mod + cfg['keep_weight']*fixed.loss(features,indices,cfg['preserve'])
+            if cfg.get('inbound'):
+                if cfg.get('graph'):
+                    raise ValueError('Inbound supervision needs the current photo indices')
+                term=inbound.loss(features,resident.orders[epoch][:,j],cfg['inbound'])
+                mod=mod+cfg['inbound_weight']*term
             if cfg.get('implicit'):
                 from src.implicit import loss as implicit_loss
                 mod = mod + cfg['implicit_weight']*implicit_loss(features,batch[-1],cfg)

@@ -393,3 +393,17 @@ The same ten evaluations per run on the 21 unseen categories yielded the followi
 | Symmetric cues | 81.699 / 79.397 at 1798 | 80.707 / 78.353 at 1574 | 80.897 / 78.633 at 899 | 81.101 / 78.794 |
 
 With this equal evaluation budget, symmetric cues improved both metrics over AP in all three runs. All twelve epoch endpoints exactly reproduced the earlier logs. Selecting a snapshot for replay leaves the live optimizer parameters intact for the next epoch. Seed 42 cue precision fell from 78.613 at update 450 to 77.908 at 675 and reached 79.397 at 1798. Stopping at the first within-epoch dip would lose this recovery. This experiment does not establish recovery after epoch two. [Training curves](results/kd_32peak.json) and [replay](results/kd_peakcheck32_replay.json).
+
+## Which queries put an image in the top 200?
+
+For each of 72,945 training photos, count the classes of sketches retrieving it at ranks 1 to 200 and 201 to 400. Compare differences in these smoothed profiles for two same-class photos with differences in their student sketch-text scores. The symmetric cue loss remains active. Only 1,136 photos never appear in the first 200.
+
+| Two epoch endpoints, three seeds | mAP@200 | P@200 |
+|---|---:|---:|
+| cuesym | 80.965 | 78.668 |
+| ibboundary | 80.831 | 78.609 |
+| ibhits | 80.808 | 78.543 |
+| iboutside | 80.857 | 78.556 |
+| ibpermute | 80.914 | 78.617 |
+
+The within-class permutation wins at seed 42. Its success weakens the case for a photo-specific target. It adds four zero-hit queries and two queries below .20 precision compared with cuesym2. [Replay](results/kd_inboundcheck32_replay.json) and [replication](results/kd_repeatcheck32_replay.json). All 116 tests passed on G4.

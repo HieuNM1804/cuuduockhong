@@ -4,7 +4,7 @@ The joint target is 82 mAP@200 and 80 P@200 from one student. The experiments us
 
 [Verified checkpoint leaderboard](LEADERBOARD.md) lists the raw-image replay scores, configuration files and checkpoint digests. Rebuild it with `python leaderboard.py`.
 
-[G4 experiments and matched controls](RESEARCH_B32.md) now include a study of 32 contrasting shape descriptions. The retained student is `cuesym2`, seed 42, epoch 2, with **81.699 mAP@200 and 79.397 P@200**. The [configuration](configs/kd_32cue.json) uses extra training metadata connecting drawings to source photos. The [replay](results/kd_cuecheck32_replay.json) evaluates the original images. The mean over three seeds is 80.965 / 78.668. The earlier `refroll` control still edges this mean at 81.007 / 78.708. Neither meets the joint target. Use `SBIR_RESIDENT=1` with the Sketchy split 2 training data and cached DFN5B teacher. The two frozen text encoders also build a reusable text cache on the first run.
+[G4 experiments and controls](RESEARCH_B32.md) include a [within-class permutation control](configs/kd_32inbound.json) that gave the highest [replayed checkpoint](results/kd_inboundcheck32_replay.json). The retained `ibpermute2` scored **81.751 mAP@200 and 79.400 P@200** at epoch 2, seed 42. Its mean over three seeds was 80.914 / 78.617, below `cuesym` at 80.965 / 78.668 under the same two endpoint protocol. Neither meets the joint target. Use `SBIR_RESIDENT=1` and the cached teacher. Training uses drawing source identifiers.
 
 ## G4 replication on December 17, 2026
 
