@@ -202,6 +202,12 @@ def run(work,out,configs):
         model.eval()
         fixed = Preserve(model,resident)
         results['frozen_reference'] = fixed.stats
+    modes={c['response'] for c in configs.values() if c.get('response')}
+    if modes:
+        from src.response import build as response_table, response_loss
+        if resident is None:
+            raise ValueError('Response needs the training feature bank')
+        responses,results['response_stats']=response_table(resident,model.get_teacher_text_features()[0],modes)
     for key,cfg in configs.items():
         best = None
         transfer = None
@@ -297,6 +303,8 @@ def run(work,out,configs):
                 from src.path_kd import language_branch
                 language=language_branch(features,cfg)
             mod=modality(language,cfg,batch[-1],grounding)
+            if cfg.get('response'):
+                mod=mod+cfg['response_weight']*response_loss(photo,features[5],tp,responses[cfg['response']])
             if cfg.get('preserve'):
                 if cfg.get('graph'):
                     raise ValueError('Frozen targets require current indices')

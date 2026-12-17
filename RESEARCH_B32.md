@@ -235,3 +235,20 @@ We remove the 103 directions of the 104 training class text contrasts separately
 | shiftfull2 | 79.462 | 77.074 | 133 | 1083 |
 
 The mean cosine was .953 for same-reference targets and .936 for different references. All variants lost on both scores against their own control. Fewer complete misses coincided with more sketches below .20 precision. No checkpoint was replaced. [Log](results/kd_32keep.json) and [replay](results/kd_keepcheck32_replay.json).
+
+## Do changes in text scores predict changes in retrieval?
+
+For each pair of sketches of a training photo, we compute the teacher difference vector and its scores against 104 centered sketch texts. The averaged outer product gives a linear map from a teacher gallery photo to the joint change of text and retrieval scores. We match this response using centered student photo scores against student sketch texts. Only the photo branch receives this extra gradient. All 96 tests passed on Colab G4.
+
+| Student | mAP@200 | P@200 | Zero hits | P below .20 |
+|---|---:|---:|---:|---:|
+| resppaired2 | 81.314 | 78.943 | 131 | 1045 |
+| respidentity2 | 81.395 | 79.013 | 140 | 1031 |
+| respdifferent2 | 81.330 | 79.002 | 128 | 1020 |
+| respshuffle2 | 81.426 | 79.134 | 135 | 1011 |
+| respshrink2 | 81.246 | 78.932 | 135 | 1029 |
+| bothpaired2 | 81.337 | 79.001 | 134 | 1032 |
+| bothshuffle2 | 81.348 | 79.093 | 146 | 1016 |
+| respweak2 | 81.384 | 79.025 | 157 | 1047 |
+
+The same and different reference maps have cosine .988. Shuffling the link between text and gallery responses beat the matched objective by 0.112 mAP and 0.191 P. The global statistic offers little evidence for reference specificity. [Log](results/kd_32response.json) and [replay](results/kd_responsecheck32_replay.json).
