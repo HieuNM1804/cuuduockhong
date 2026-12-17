@@ -652,5 +652,12 @@
     "apearly": 3
   },
   "seconds": 698.3806748390198,
-  "status": "done"
+  "status": "done",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "selected": [
+    "apstep2",
+    "prefixap2",
+    "prefixfreq2",
+    "apearly2"
+  ]
 }

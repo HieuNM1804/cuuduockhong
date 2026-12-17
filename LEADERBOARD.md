@@ -7,10 +7,14 @@ The epoch is the last digit of the checkpoint name. Open the configuration and u
 | Checkpoint | mAP@200 | P@200 | Joint margin | Zero hits | Tokens | Configuration | SHA-256 prefix |
 |---|---:|---:|---:|---:|---:|---|---|
 | [depthmass2](results/kd_depthcheck32_replay.json) | 81.430 | 79.119 | -0.881 | 142 | 2 | [kd_32depth](configs/kd_32depth.json) | `d1598b50e59e` |
+| [seenprecision2](results/kd_witnesscheck32_replay.json) | 81.318 | 79.069 | -0.931 | 133 | 2 | [kd_32witness](configs/kd_32witness.json) | `f2d448275211` |
+| [seenboundary2](results/kd_witnesscheck32_replay.json) | 81.300 | 79.069 | -0.931 | 140 | 2 | [kd_32witness](configs/kd_32witness.json) | `d9677d247e8b` |
 | [apstep2](results/kd_prefixcheck32_replay.json) | 81.376 | 79.066 | -0.934 | 135 | 2 | [kd_32prefix](configs/kd_32prefix.json) | `cb210efbff94` |
+| [repeatap2](results/kd_witnesscheck32_replay.json) | 81.376 | 79.066 | -0.934 | 135 | 2 | [kd_32witness](configs/kd_32witness.json) | `9d79641e70e1` |
 | [ident3](results/ident_replay.json) | 81.302 | 79.040 | -0.960 | 152 | 3 | [kd_ident32](configs/kd_ident32.json) | `f0211fb65a3e` |
 | [twopool2](results/kd_twocheck32_replay.json) | 81.391 | 78.970 | -1.030 | 138 | 2 | [kd_32two](configs/kd_32two.json) | `d9a98684e7fa` |
 | [gdepthmass2](results/kd_gdepthcheck32_replay.json) | 81.205 | 78.967 | -1.033 | 135 | 2 | [kd_32gdepth](configs/kd_32gdepth.json) | `820fe4872690` |
+| [seenuniform2](results/kd_witnesscheck32_replay.json) | 81.237 | 78.960 | -1.040 | 132 | 2 | [kd_32witness](configs/kd_32witness.json) | `674e98ee1f4a` |
 | [colkd2](results/kd_columnscheck32_replay.json) | 81.294 | 78.949 | -1.051 | 151 | 2 | [kd_32columns](configs/kd_32columns.json) | `771fce6365ef` |
 | [apearly2](results/kd_prefixcheck32_replay.json) | 81.275 | 78.925 | -1.075 | 136 | 2 | [kd_32prefix](configs/kd_32prefix.json) | `e3b870740f41` |
 | [meanres2](results/kd_withincheck32_replay.json) | 81.134 | 78.910 | -1.090 | 153 | 2 | [kd_32within](configs/kd_32within.json) | `e16184be5d4a` |

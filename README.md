@@ -17,6 +17,19 @@ The first two rows share the same SHA-256 digest `d1598b50e59e91703584406372eca3
 
 The G4 AP variant used average precision among the retrieved hits to calibrate target class mass. The LR drop after epoch 2 cannot explain its epoch 2 score. Mixing the full class distribution of relevant prefixes into text targets reached 80.943 and 78.597. The frequency control reached 80.995 and 78.725. See [all epochs](results/kd_32prefix.json). We retain the original student.
 
+## G4 rerun of the highest training log and matched alternatives
+
+The [earlier training log](results/kd_32direction.json) records 81.489 mAP and 79.185 P for `apmass2`. Its original weights are unavailable for raw-image replay. `repeatap` uses the same configuration, teacher digest, class order and seed 42. The G4 run kept the inputs in GPU memory with 24 loader workers. The raw-image replay matched `apstep2` on both metrics before its first scheduled LR change.
+
+| G4 sketch alternative target at epoch 2 | Student | mAP@200 | P@200 | Zero hits | P below .20 |
+|---|---|---:|---:|---:|---:|
+| Original AP calibration | repeatap2 | 81.376 | 79.066 | 135 | 1020 |
+| Positive photos weighted by precision at their ranks | seenprecision2 | 81.318 | 79.069 | 133 | 1017 |
+| Uniform positive photos | seenuniform2 | 81.237 | 78.960 | 132 | 1019 |
+| Positive photos weighted by one minus precision | seenboundary2 | 81.300 | 79.069 | 140 | 1012 |
+
+All 69 tests passed. The [G4 replay](results/kd_witnesscheck32_replay.json) uses the original evaluator for both headline metrics. The two counts come from a separate dense top-200 diagnostic over 12,694 queries. Precision weighting gained only 0.004 P and lost 0.058 mAP against `repeatap2`. Boundary weighting reduced low-precision queries by eight while adding five complete misses. Mouse sketches still retrieved 10,009 raccoon images among their combined top-200 lists under `seenprecision2`. Seagull sketches retrieved 15,317 songbird images. These are repeated retrievals across queries. See [all epochs](results/kd_32witness.json). This comparison supplies no clear evidence of a benefit from reweighting the positive photos.
+
 ## Original-image study
 
 The strongest verified joint result is **81.430 mAP@200 and 79.119 P@200** from `depthmass2` on the same checkpoint. See `results/kd_depthcheck32_replay.json`. The targets remain 0.570 and 0.881 points away.
