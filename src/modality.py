@@ -19,7 +19,7 @@ def divergence(student, target, kind="sym", weights=None):
     return values.mean()
 
 
-def transfer_alternatives(student, teacher, labels, cfg, images=None):
+def transfer_alternatives(student, teacher, labels, cfg, images=None, witness=None):
     """Leave the seen class out; estimate transferable alternatives using both views.
 
     Row i is paired by CATEGORY, not by instance. The two input lists contain
@@ -42,6 +42,12 @@ def transfer_alternatives(student, teacher, labels, cfg, images=None):
     strength = cfg.get("cross_weight", 1.) * (gate if cfg.get("adaptive", True) else 1.)
     pooled = (ts+tp)*.5
     targets = [t.lerp(pooled,strength) for t in (ts,tp)]
+    if witness is not None:
+        other, valid = witness
+        # Modify only sketch supervision. Keep the random photo's own
+        # target and use the original sketch objective for empty sets.
+        matched = (ts + remove_true(other)) * .5
+        targets[0] = torch.where(valid, matched, targets[0])
     if cfg.get('route'):
         targets = route_targets(teacher, images, labels, cols, cfg)
     return sum(divergence(s,t,cfg.get("tail_kl","sym"))
@@ -69,6 +75,10 @@ def modality(features, cfg, labels=None, grounding=None):
     if any(cfg.get(k) for k in ('margin', 'tail', 'rank', 'columns')):
         if labels is None or cfg.get('base'):
             raise ValueError('Additional distillation requires labels and the configurable branch.')
+    witness = None
+    if cfg.get('witness') and not (cfg.get('coverage') == 'mass' and cfg.get('rank_stat') == 'ap'
+                                   and cfg.get('tail') and not cfg.get('adaptive', True)):
+        raise ValueError('Expected AP mass and pooled alternatives')
     terms, students, teachers = [], [], []
     if cfg.get('align'):
         from src.compat import text_cost, reconcile
@@ -121,8 +131,15 @@ def modality(features, cfg, labels=None, grounding=None):
                 ranked = ranked_classes(tx, grounding['photo_bank'], 200)
                 target = prefix_target(target, labels, ranked, mix, cfg.get('rank_stat', 'ap'))
             else:
-                fraction = coverage(tx, labels, grounding['photo_bank'],
-                                    statistic=cfg.get('rank_stat', 'precision'))
+                if cfg.get('witness'):
+                    from src.witness import witness_target
+                    evidence, ap, valid = witness_target(tx, ttp, grounding['photo_bank'], labels,
+                                                        cfg.get('tail_temp', .035), cfg['witness'])
+                    witness = (evidence, valid)
+                    fraction = ap.squeeze(1)
+                else:
+                    fraction = coverage(tx, labels, grounding['photo_bank'],
+                                        statistic=cfg.get('rank_stat', 'precision'))
                 if mode == 'mass':
                     target = depth_target(target, labels, fraction, mix,
                                           cfg.get('depth_direction', 'both'))
@@ -145,7 +162,7 @@ def modality(features, cfg, labels=None, grounding=None):
         if 'neighbor_temp' in cfg:
             from src.conditional import neighbors
             teachers = neighbors(teachers,(ts,tp),labels,grounding['banks'],cfg)
-        result = result + cfg["tail"]*transfer_alternatives(students,teachers,labels,cfg,(ts,tp))
+        result = result + cfg["tail"]*transfer_alternatives(students,teachers,labels,cfg,(ts,tp),witness)
     if cfg.get('margin', 0):
         result = result + cfg['margin'] * sum(
             margin_transfer(s,t,labels,cfg) for s,t in zip(students,teachers))

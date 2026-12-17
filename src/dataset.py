@@ -88,12 +88,8 @@ class TrainDataset(torch.utils.data.Dataset):
     def __len__(self):
         return len(self.all_sketches_path)
 
-    def __getitem__(self, sample_key):
-        if isinstance(sample_key, tuple):
-            epoch, index = sample_key
-        else:
-            epoch, index = 0, sample_key
-
+    def pair_indices(self, epoch, index):
+        """Use exactly one sampling rule for disk and resident batches."""
         current_seed = sample_seed(self.seed, epoch, index)
         photo_rng = np.random.default_rng(current_seed)
         filepath = self.all_sketches_path[index]
@@ -101,6 +97,18 @@ class TrainDataset(torch.utils.data.Dataset):
 
         photo_paths = self.all_photos_path[category]
         img_path = photo_paths[photo_rng.integers(len(photo_paths))]
+
+        return self.photo_path_to_index[img_path], self.category_to_label[category]
+
+    def __getitem__(self, sample_key):
+        if isinstance(sample_key, tuple):
+            epoch, index = sample_key
+        else:
+            epoch, index = 0, sample_key
+
+        photo_index, label = self.pair_indices(epoch, index)
+        filepath = self.all_sketches_path[index]
+        img_path = self.all_photo_paths[photo_index]
 
         sk_data = load_image(filepath, self.max_size)
         img_data = load_image(img_path, self.max_size)
@@ -112,16 +120,14 @@ class TrainDataset(torch.utils.data.Dataset):
             teacher_photo_feature = torch.empty(0)
         else:
             teacher_sketch_feature = self.teacher_sketch_features[index]
-            teacher_photo_feature = self.teacher_photo_features[
-                self.photo_path_to_index[img_path]
-            ]
+            teacher_photo_feature = self.teacher_photo_features[photo_index]
 
         return (
             img_tensor,
             sk_tensor,
             teacher_photo_feature,
             teacher_sketch_feature,
-            self.category_to_label[category],
+            label,
         )
 
 

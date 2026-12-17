@@ -111,7 +111,16 @@ def run(work,out,configs):
     model.cuda()
     initial={k:x.clone() for k,x in model.named_parameters() if x.requires_grad}
     assert all('visual_prompt' in n for n in initial)
-    pairs = cached_pairs(train, work/('pairs_'+digest[:8]+'.pt'))
+    resident = None
+    if os.getenv('SBIR_RESIDENT') == '1':
+        from src.resident import ResidentPairs, loader_workers
+        if any(c.get('ground') or c.get('transport') for c in configs.values()):
+            raise ValueError('Grounding and transport require materialized pairs')
+        args.workers = loader_workers()
+        resident = ResidentPairs(train, args.workers)
+        args.resident = True
+    else:
+        pairs = cached_pairs(train, work/('pairs_'+digest[:8]+'.pt'))
     grounding = None
     if any(cfg.get('ground') for cfg in configs.values()):
         from src.modality import build_grounding
@@ -273,7 +282,12 @@ def run(work,out,configs):
             running=[p.detach().clone() for p in params]
             graph = None
             static = None
-            batches = zip(*pairs) if epoch==0 else ([x.cuda(non_blocking=True) for x in batch] for batch in train)
+            if resident is not None:
+                batches = resident.epoch(epoch)
+            elif epoch == 0:
+                batches = zip(*pairs)
+            else:
+                batches = ([x.cuda(non_blocking=True) for x in batch] for batch in train)
             for j,batch in enumerate(batches):
                 if not cfg.get('graph') or j<4:
                     if cfg.get('graph'):

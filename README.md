@@ -4,6 +4,19 @@ The joint target is 82 mAP@200 and 80 P@200 from one student. The experiments us
 
 [Verified checkpoint leaderboard](LEADERBOARD.md) lists the raw-image replay scores, configuration files and checkpoint digests. Rebuild it with `python leaderboard.py`.
 
+## G4 replication on December 17, 2026
+
+| Training device | Raw image evaluation | Student | mAP@200 | P@200 |
+|---|---|---|---:|---:|
+| A100 | A100 | [depthmass2](results/kd_depthcheck32_replay.json) | 81.430 | 79.119 |
+| A100 | G4 | [same weights](results/g4_original_a100.json) | 81.431 | 79.113 |
+| G4 | G4 | [gdepthmass2](results/kd_gdepthcheck32_replay.json) | 81.205 | 78.967 |
+| G4 | G4 | [apstep2](results/kd_prefixcheck32_replay.json) | 81.376 | 79.066 |
+
+The first two rows share the same SHA-256 digest `d1598b50e59e91703584406372eca3645fc2f5f6a7025a7438e95fbfb55b632f`. Replaying those weights changed each metric by less than 0.006 points. Training from scratch on G4 changed the prompt. The G4 run selected epoch 2 over epoch 3 (81.238, 78.951) by joint margin. Seed 42 alone cannot establish a hardware effect.
+
+The G4 AP variant used average precision among the retrieved hits to calibrate target class mass. The LR drop after epoch 2 cannot explain its epoch 2 score. Mixing the full class distribution of relevant prefixes into text targets reached 80.943 and 78.597. The frequency control reached 80.995 and 78.725. See [all epochs](results/kd_32prefix.json). We retain the original student.
+
 ## Original-image study
 
 The strongest verified joint result is **81.430 mAP@200 and 79.119 P@200** from `depthmass2` on the same checkpoint. See `results/kd_depthcheck32_replay.json`. The targets remain 0.570 and 0.881 points away.
