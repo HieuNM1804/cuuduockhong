@@ -309,7 +309,16 @@ def run(work,out,configs):
             if cfg.get('redraw_rank'):
                 if cfg.get('graph'):
                     raise ValueError('Extra sketch requires fresh indices')
-                peers = partners(references_by_kind[cfg.get('group','same')],epoch).cuda()
+                if cfg.get('group') == 'different':
+                    from src.redraw_rank import disjoint
+                    g = references_by_kind['same']
+                    peers = disjoint(g,references_by_kind['labels'],epoch)
+                    count = int((g != g[peers]).sum())
+                    assert count == results['reference_pairs']['same']['valid']
+                    results['reference_pairs'][f'different_{epoch}'] = dict(valid=count,same_photo=0)
+                    peers = peers.cuda()
+                else:
+                    peers = partners(references_by_kind[cfg.get('group','same')],epoch).cuda()
             if evidence or cfg.get('redraw'):
                 if cfg.get('graph'):
                     raise ValueError('Patch and redraw KD require per-batch indices')

@@ -23,6 +23,30 @@ def partners(groups, step):
     return order[start + (order.argsort()-start+offset) % n]
 
 
+def disjoint(groups, labels, step):
+    """Permute eligible rows within class, excluding every same-reference pair."""
+    if step < 0:
+        raise ValueError('Use a nonnegative epoch')
+    active = groups.bincount()[groups] > 1
+    index = torch.arange(len(groups))
+    rng = torch.Generator().manual_seed(777 + step)
+    for c in labels.unique():
+        ids = ((labels == c) & active).nonzero().flatten()
+        if not len(ids):
+            continue
+        _, g, counts = groups[ids].unique(return_inverse=True, return_counts=True)
+        if 2 * int(counts.max()) > len(ids):
+            raise ValueError('Insufficient distinct references for a permutation')
+        order = torch.randperm(len(counts), generator=rng)[g]
+        perm = torch.randperm(len(ids), generator=rng)
+        rows = ids[perm[order[perm].argsort(stable=True)]]
+        index[rows] = rows.roll(len(ids)//2)
+    assert torch.equal(index.sort().values,torch.arange(len(groups)))
+    assert (groups[active] != groups[index[active]]).all()
+    assert torch.equal(labels,labels[index])
+    return index
+
+
 def pairs(ds):
     g, c = ids(ds.all_sketches_path, ds.all_photo_paths)
     shuffle = shuffled_groups(g, c)
@@ -34,7 +58,7 @@ def pairs(ds):
         stats[tag] = dict(valid=int(valid.sum()), same_photo=int(((g==g[other]) & valid).sum()))
     if stats['same']['valid'] < len(g)//2:
         raise ValueError('Insufficient verified pairs')
-    return dict(same=g, shuffled=shuffle), stats
+    return dict(same=g, shuffled=shuffle, labels=c), stats
 
 
 def axes(x):
@@ -93,14 +117,14 @@ def directed(a,b,g,ta,tb,tg,frames,cfg):
     if branch == 'sketch':
         return match(a,b,g.detach(),ta,tb,tg,frame,mode=='roll')
     if branch == 'split':
-        if mode != 'text':
-            raise ValueError('Split expects a text sketch basis')
-        sketch = match(a,b,g.detach(),ta,tb,tg,frame)
+        if mode != 'text' and cfg.get('photo_basis') != mode:
+            raise ValueError('Use a matching sketch and photo basis for controls')
+        sketch = match(a,b,g.detach(),ta,tb,tg,frame,mode=='roll')
         other = cfg.get('photo_basis','random')
-        if other not in ('text','raw','random'):
+        if other not in ('text','raw','random','roll'):
             raise ValueError(other)
-        gallery = None if other == 'raw' else frames[other]
-        photo = match(a.detach(),b.detach(),g,ta,tb,tg,gallery)
+        gallery = None if other == 'raw' else frames['text' if other=='roll' else other]
+        photo = match(a.detach(),b.detach(),g,ta,tb,tg,gallery,other=='roll')
         return sketch + cfg.get('photo_ratio',1.) * photo
     raise ValueError(branch)
 

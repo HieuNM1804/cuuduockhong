@@ -156,3 +156,18 @@ We separately control which student branch receives the auxiliary gradient by de
 The selected epoch is 2 in all 19 runs. With one seed and a two-epoch cap, dirtied2 gained 0.160 mAP and 0.212 P over the AP control. Its 0.013 P advantage over dirph2 is too small to establish that updating both branches helps. Photo-only dirph2 achieved higher mAP and fewer failures. The experiment lacks a shuffled-pair control at these asymmetric weights.
 
 The [paired audit](results/redraw_query_audit.json) uses saved training-time rankings, which can differ slightly from the evaluation on original images. Relative to changebase2, dirtied2 gained 5,517 hits across 12,694 queries. Correct-first queries with fewer than 100 hits dropped from 680 to 626. Of 135 zero-hit queries, 21 recovered. Another 30 lost every hit, including 29 with at most five hits before the change. Wheelchair gained 3,193 hits and window lost 1,856. This is evidence of a trade-off across categories.
+
+## Strict different-reference controls
+
+Every eligible row is paired with a drawing from another reference within its own class for the different-photo condition. All 57,585 eligible rows occur once on each side of the full permutation in both epochs. Training uses full batches. For both-branch variants, the auxiliary coefficients are .05 for sketch and .25 for photo. The photo-only variant uses .05 for photo. All 89 tests passed on Colab G4.
+
+| Student | mAP@200 | P@200 | Zero hits | P below .20 |
+|---|---:|---:|---:|---:|
+| refdiff2 | 81.326 | 79.087 | 152 | 1027 |
+| refphoto2 | 81.364 | 79.054 | 146 | 1053 |
+| refrandom2 | 81.466 | 79.153 | 143 | 1024 |
+| refroll2 | 81.575 | 79.269 | 144 | 1024 |
+| refraw2 | 81.308 | 78.986 | 157 | 1049 |
+| refsame2 | 81.535 | 79.278 | 144 | 1012 |
+
+With both branches, pairing drawings of the same photo gained 0.209 mAP and 0.191 P over different references. With photo-only gradients, dirph2 gained 0.209 mAP and 0.211 P over refphoto2. Permuting the projected photo coordinates gained 0.040 mAP and lost 0.009 P relative to aligned coordinates. The evidence is stronger for shared references than for semantic correspondence. The deterministic repeat of dirtied2 uses the same seed. [Log](results/kd_32ref.json) and [replay](results/kd_refcheck32_replay.json).

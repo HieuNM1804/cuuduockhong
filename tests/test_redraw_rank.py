@@ -50,4 +50,19 @@ class RedrawRank(unittest.TestCase):
         torch.testing.assert_close(sk[:2],both[:2]); torch.testing.assert_close(gradients('split',basis='text'),both)
         split=gradients('split',ratio=5.)
         torch.testing.assert_close(split[:2],sk[:2]);torch.testing.assert_close(split[2],5*ph[2])
-        with self.assertRaises(ValueError): gradients('split','random')
+        with self.assertRaises(ValueError): gradients('split','random','text')
+
+    def test_disjoint(self):
+        from src.redraw_rank import disjoint
+        g = torch.tensor([0,1,0,1,2,2,2,4,4,3,3,5])
+        c = torch.tensor([0]*7+[1]*4+[2])
+        for step in (0,1):
+            i = disjoint(g,c,step)
+            self.assertTrue(torch.equal(i.sort().values,torch.arange(len(g))))
+            self.assertTrue(torch.equal(c[i],c))
+            self.assertEqual(i[-1].item(),11)
+            self.assertTrue((g[i[:-1]]!=g[:-1]).all())
+            self.assertTrue(torch.equal(i,disjoint(g,c,step)))
+        with self.assertRaises(ValueError):
+            disjoint(torch.tensor([0,0,0,1,1]),torch.zeros(5),0)
+        with self.assertRaises(ValueError): disjoint(g,c,-1)
