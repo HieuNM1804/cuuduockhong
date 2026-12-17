@@ -226,11 +226,30 @@ def run(work,out,configs):
             from src.carry import Carry
             carry = Carry(model.clip_model.visual,args.n_ctx_visual,cfg.get('carry',0),cfg.get('readout',0)>0)
         tick=time.time()
-        seed_everything(42)
+        # Seed 42 identifies the immutable teacher. Each student seed resets
+        # both visual prompts and all epoch orders, leaving the cache intact.
+        trial_seed = cfg.get('student_seed',args.seed)
+        seed_everything(trial_seed)
+        if resident is not None:
+            if train.dataset.seed != trial_seed:
+                resident.orders.clear()
+            train.dataset.seed = train.sampler.seed = trial_seed
+        elif trial_seed != args.seed:
+            raise ValueError('Varying student seed needs resident sampling')
         params=[p for p in model.parameters() if p.requires_grad]
         with torch.no_grad():
             for k,x in model.named_parameters():
                 if k in initial: x.copy_(initial[k])
+        if 'student_seed' in cfg:
+            from src.model import IndependentVisualPromptLearner
+            for branch,offset in [('photo',201),('sketch',202)]:
+                learner = getattr(model,branch+'_visual_prompt')
+                fresh = IndependentVisualPromptLearner(args.n_ctx_visual,learner.ctx.shape[1],
+                                                       trial_seed+offset,args.prompt_depth)
+                learner.load_state_dict(fresh.state_dict())
+            params0 = [x.detach().cpu().float().numpy().tobytes()
+                       for k,x in model.named_parameters() if k in initial]
+            results.setdefault('init_hash',{})[key] = hashlib.sha256(b''.join(params0)).hexdigest()
         model.train()
         tied = shared_tokens(model, cfg.get('tied_depth', 0))
         if tied:
@@ -367,6 +386,9 @@ def run(work,out,configs):
                 losses.append(stats)
                 if cfg.get("diagnostic_avg",True) and j>=cfg.get("start",300):
                     with torch.no_grad():torch._foreach_lerp_(running,params,1./(j+1-cfg.get("start",300)))
+            if 'student_seed' in cfg:
+                results.setdefault('order_hash',{}).setdefault(key,[]).append(
+                    hashlib.sha256(resident.orders[epoch].cpu().numpy().tobytes()).hexdigest())
             live=[x.detach().clone() for x in params]
             if tied:
                 assert all(torch.equal(p, q) for p, q in tied)

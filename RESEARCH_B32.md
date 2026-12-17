@@ -171,3 +171,17 @@ Every eligible row is paired with a drawing from another reference within its ow
 | refsame2 | 81.535 | 79.278 | 144 | 1012 |
 
 With both branches, pairing drawings of the same photo gained 0.209 mAP and 0.191 P over different references. With photo-only gradients, dirph2 gained 0.209 mAP and 0.211 P over refphoto2. Permuting the projected photo coordinates gained 0.040 mAP and lost 0.009 P relative to aligned coordinates. The evidence is stronger for shared references than for semantic correspondence. The deterministic repeat of dirtied2 uses the same seed. [Log](results/kd_32ref.json) and [replay](results/kd_refcheck32_replay.json).
+
+## Three matched student seeds
+
+Student initialization and order hashes in the [log](results/kd_32seed.json) match within each new seed and differ between them. The teacher, data split and original evaluator are fixed. Seed 42 and 137 selected epoch 2 in all five variants. Seed 271 selected epoch 1. Each cell gives mAP@200 / P@200. We report the mean of the three selected checkpoints for each method. No models are combined. See the [replays](results/kd_seedcheck32_replay.json).
+
+| Method | 42 | 137 | 271 | Mean |
+|---|---|---|---|---|
+| base | 81.376 / 79.066 | 80.360 / 78.013 | 80.203 / 78.126 | 80.646 / 78.401 |
+| same | 81.535 / 79.278 | 80.046 / 77.578 | 80.668 / 78.535 | 80.750 / 78.463 |
+| diff | 81.326 / 79.087 | 80.056 / 77.729 | 80.412 / 78.229 | 80.598 / 78.348 |
+| ph | 81.573 / 79.265 | 80.335 / 77.952 | 80.643 / 78.453 | 80.850 / 78.557 |
+| roll | 81.575 / 79.269 | 80.737 / 78.450 | 80.710 / 78.405 | 81.007 / 78.708 |
+
+Only the cyclic shift beats the AP control on both scores at all three seeds. It gains 0.361 mAP and 0.307 P on average, but increases zero hits in two seeds. The aligned model loses at seed 137. This weakens an interpretation based on matching the same named attribute. These comparisons use the unseen set for selection.
