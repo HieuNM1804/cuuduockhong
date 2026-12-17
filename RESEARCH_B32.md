@@ -269,3 +269,34 @@ We test a fivefold learning rate drop at the start of epoch two, a linear fade o
 | fixshift2 | 81.575 | 79.269 | 144 | 1024 |
 
 All eight selected epoch two. With the learning rate drop, the shifted model beat AP alone by 0.199 mAP and 0.166 P. The aligned model fell below AP alone. No schedule surpassed the previous best joint score. [Log](results/kd_32tide.json) and [replay](results/kd_tidecheck32_replay.json).
+
+## Which photo pairs reverse order?
+
+For each pair of drawings of the same seen photo, compare the teacher scores for every pair of photos in the batch. The target is half the difference of two signs, one per drawing. Positive and negative entries identify opposite directions of a reversal. An order preserved across drawings gives zero and a tie in one view contributes half a step. The student computes soft comparisons with tanh after normalizing score gaps by each drawing's score standard deviation. A cosine loss compares these changes in the 56-dimensional text subspace. The auxiliary term has gradient coefficients .05 and .25 on sketch and photo respectively before the outer modality multiplier. The original domain loss and inference remain unchanged.
+
+| Student | mAP@200 | P@200 | Zero hits | P below .20 |
+|---|---:|---:|---:|---:|
+| swdir2 | 81.580 | 79.300 | 147 | 1005 |
+| swshuffle2 | 81.497 | 79.202 | 145 | 1034 |
+| swabs2 | 81.400 | 79.134 | 139 | 1025 |
+| swcount2 | 81.424 | 79.153 | 144 | 1026 |
+| swsmooth2 | 81.391 | 79.171 | 145 | 1043 |
+| swraw2 | 81.324 | 78.969 | 134 | 1022 |
+| swroll2 | 81.538 | 79.211 | 146 | 1031 |
+| swplacebo2 | 81.438 | 79.107 | 140 | 1031 |
+| swdiff2 | 81.446 | 79.161 | 140 | 1015 |
+
+At seed 42, swdir2 beat the gallery permutation control by 0.083 mAP and 0.098 P. Relative to dirtied2, zero hits increased from 144 to 147 while the number below .20 fell from 1,012 to 1,005. All 99 tests passed. [Log](results/kd_32switch.json) and [replay](results/kd_switchcheck32_replay.json).
+
+## Do signed reversals replicate across seeds?
+
+Each cell gives mAP@200 / P@200 measured from original images. The teacher digest, student initialization and order of both sketches and photos match the respective controls for the two additional seeds. All four methods selected epoch two for 42 and 137 and epoch one for 271. A common evaluation split was used for tuning and checkpoint selection.
+
+| Supervision | 42 | 137 | 271 | Mean |
+|---|---|---|---|---|
+| Signed reversals | 81.580 / 79.300 | 80.275 / 77.965 | 80.356 / 78.235 | 80.737 / 78.500 |
+| Permuted gallery | 81.497 / 79.202 | 80.268 / 78.009 | 80.489 / 78.299 | 80.751 / 78.503 |
+| Magnitude distribution | 81.424 / 79.153 | 80.383 / 78.036 | 80.289 / 78.207 | 80.699 / 78.465 |
+| Different reference | 81.446 / 79.161 | 79.766 / 77.583 | 80.443 / 78.224 | 80.552 / 78.323 |
+
+Signed reversals lose 0.014 mAP and 0.003 P on average to a gallery permutation. The seed 42 record does not establish that correspondence between teacher and student photo pairs caused the improvement. [Log](results/kd_32ordinal.json) and [raw-image replay](results/kd_ordinalcheck32_replay.json).

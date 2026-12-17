@@ -134,6 +134,9 @@ def redraw_loss(model,features,resident,idx,frames,cfg,transfer=None):
     with torch.set_grad_enabled(cfg.get('redraw_branch')!='photo'):
         other = model.encode_student_image(resident.sk.index_select(0,idx),'sketch')
     target = resident.ts.index_select(0,idx)
+    if cfg.get('order_switch'):
+        from src.order_switch import switch_loss
+        return switch_loss(q,other,p,tq,target,tp,frames,cfg)
     if transfer is not None:
         return transfer(q,other,p,tq,target,tp,cfg['photo_ratio'])
     return directed(q,other,p,tq,target,tp,frames,cfg)
