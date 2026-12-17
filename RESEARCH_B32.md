@@ -72,4 +72,23 @@ For unit sketch q and gallery difference d = p1 - pj, let T hold centered, norma
 | editslope2 | 81.267 | 78.999 | 133 | 1012 |
 | editreverse2 | 81.156 | 78.903 | 139 | 1001 |
 
-[Logs](results/kd_32edit.json) and [original-image replay](results/kd_editcheck32_replay.json). All 78 tests passed. At epoch 2, edittangent exceeded the shifted control by 0.244 mAP and 0.235 P, yet fell below the unmodified baseline by 0.110 mAP and 0.111 P. Editslope dropped the intercept, leaving an angle between response vectors alone. It gained 0.032 P and lost 0.009 mAP against the baseline. Raccoon lost 5.65 precision points while seagull gained 2.98. This control does not have a matched permutation run, so the tangent result does not establish a semantic benefit for slope. No evidence yet warrants an improvement claim.
+[Logs](results/kd_32edit.json) and [original-image replay](results/kd_editcheck32_replay.json). All 78 tests passed. At epoch 2, edittangent exceeded the shifted control by 0.244 mAP and 0.235 P, yet fell below the unmodified baseline by 0.110 mAP and 0.111 P. Editslope dropped the intercept, leaving an angle between response vectors alone. It gained 0.032 P and lost 0.009 mAP against the baseline. Raccoon lost 5.65 precision points while seagull gained 2.98. The next experiment tests the permutation control for slope directly. No evidence yet warrants an improvement claim.
+
+## Do the two text templates define a useful rotation?
+
+For each seen class, let a be the unit sketch text and v the orthonormalized photo text after removing a. For query q and gallery difference d, the derivative of the margin under a rotation from a towards v is (q.a)(d.v) - (q.v)(d.a). The student and teacher match the angle between their derivative vectors across classes. The centered variant removes the template mean before constructing each plane. A one-column cyclic shift of student responses tests dependence on class correspondence. All 80 tests passed including the finite difference and degenerate plane checks. This is one seed, with two epochs and unseen checkpoint selection.
+
+| Student | mAP@200 | P@200 | Zero hits | P below .20 |
+|---|---:|---:|---:|---:|
+| rollcontrol2 | 81.276 | 78.967 | 138 | 1006 |
+| sensitivity2 | 81.267 | 78.999 | 133 | 1012 |
+| sensitivityroll2 | 81.000 | 78.625 | 140 | 1044 |
+| plane2 | 80.626 | 78.122 | 131 | 1053 |
+| planeroll2 | 80.413 | 78.180 | 136 | 1031 |
+| planecontrast2 | 81.208 | 78.821 | 151 | 1036 |
+| planecontrastroll2 | 81.252 | 78.879 | 127 | 1020 |
+| apcontrol2 | 81.376 | 79.066 | 135 | 1020 |
+| applane2 | 80.856 | 78.447 | 143 | 1022 |
+| apresponse2 | 81.265 | 78.876 | 125 | 1037 |
+
+[Training log](results/kd_32plane.json) and [raw-image replay](results/kd_planecheck32_replay.json). Sensitivity beat its shifted control by 0.267 mAP and 0.374 P, but was effectively tied with removing the term. The centered rotation fell below its shifted control on both metrics. AP plus rotation lost 10.91 precision points on cabin relative to the AP control. AP plus sensitivity reduced zero hits from 135 to 125 but increased queries below .20 from 1,020 to 1,037. Neither extension improved the AP control. Retain the previous checkpoint.

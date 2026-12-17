@@ -1,0 +1,115 @@
+{
+  "rollcontrol": {
+    "lr": 0.05,
+    "sk_w": 1.5,
+    "epochs": 2,
+    "early_stop": true,
+    "diagnostic_avg": false,
+    "exact": true,
+    "tokens": 2
+  },
+  "sensitivity": {
+    "lr": 0.05,
+    "sk_w": 1.5,
+    "epochs": 2,
+    "early_stop": true,
+    "diagnostic_avg": false,
+    "exact": true,
+    "tokens": 2,
+    "concept_order": "slope"
+  },
+  "sensitivityroll": {
+    "lr": 0.05,
+    "sk_w": 1.5,
+    "epochs": 2,
+    "early_stop": true,
+    "diagnostic_avg": false,
+    "exact": true,
+    "tokens": 2,
+    "concept_order": "slope",
+    "permute_concepts": true
+  },
+  "plane": {
+    "lr": 0.05,
+    "sk_w": 1.5,
+    "epochs": 2,
+    "early_stop": true,
+    "diagnostic_avg": false,
+    "exact": true,
+    "tokens": 2,
+    "concept_order": "rotation"
+  },
+  "planeroll": {
+    "lr": 0.05,
+    "sk_w": 1.5,
+    "epochs": 2,
+    "early_stop": true,
+    "diagnostic_avg": false,
+    "exact": true,
+    "tokens": 2,
+    "concept_order": "rotation",
+    "permute_concepts": true
+  },
+  "planecontrast": {
+    "lr": 0.05,
+    "sk_w": 1.5,
+    "epochs": 2,
+    "early_stop": true,
+    "diagnostic_avg": false,
+    "exact": true,
+    "tokens": 2,
+    "concept_order": "centered_rotation"
+  },
+  "planecontrastroll": {
+    "lr": 0.05,
+    "sk_w": 1.5,
+    "epochs": 2,
+    "early_stop": true,
+    "diagnostic_avg": false,
+    "exact": true,
+    "tokens": 2,
+    "concept_order": "centered_rotation",
+    "permute_concepts": true
+  },
+  "apcontrol": {
+    "lr": 0.05,
+    "sk_w": 1.5,
+    "epochs": 2,
+    "early_stop": true,
+    "diagnostic_avg": false,
+    "exact": true,
+    "tokens": 2,
+    "adaptive": false,
+    "tail": 0.25,
+    "coverage": "mass",
+    "rank_stat": "ap"
+  },
+  "applane": {
+    "lr": 0.05,
+    "sk_w": 1.5,
+    "epochs": 2,
+    "early_stop": true,
+    "diagnostic_avg": false,
+    "exact": true,
+    "tokens": 2,
+    "adaptive": false,
+    "tail": 0.25,
+    "coverage": "mass",
+    "rank_stat": "ap",
+    "concept_order": "rotation"
+  },
+  "apresponse": {
+    "lr": 0.05,
+    "sk_w": 1.5,
+    "epochs": 2,
+    "early_stop": true,
+    "diagnostic_avg": false,
+    "exact": true,
+    "tokens": 2,
+    "adaptive": false,
+    "tail": 0.25,
+    "coverage": "mass",
+    "rank_stat": "ap",
+    "concept_order": "slope"
+  }
+}
