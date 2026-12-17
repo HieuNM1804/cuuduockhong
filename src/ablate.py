@@ -416,6 +416,18 @@ def run(work,out,configs):
                 batches = zip(*pairs)
             else:
                 batches = ([x.cuda(non_blocking=True) for x in batch] for batch in train)
+            observe_steps=set(cfg.get('observe_steps', []))
+            if observe_steps and (not cfg.get('exact') or cfg.get('diagnostic_avg',True)
+                                  or not all(0 < step < len(train) for step in observe_steps)):
+                raise ValueError('Use exact intermediate scores, valid updates and no averages')
+            selected=None
+            def observe(step,result):
+                nonlocal selected
+                record=dict(batch=step,update=epoch*len(train)+step,
+                            **{k:result[k] for k in ('repo_map','repo_p','zero','low')})
+                results.setdefault('curves',{}).setdefault(key,[]).append(record)
+                if selected is None or joint_score(record)>joint_score(selected[0]):
+                    selected=record,[p.detach().clone() for p in params]
             for j,batch in enumerate(batches):
                 if cfg.get('redraw'):
                     grounding['redraw'] = redraws[cfg['redraw']].index_select(0, order[j])
@@ -443,6 +455,11 @@ def run(work,out,configs):
                 if tied:
                     tie_tokens(tied)
                 losses.append(stats)
+                if j+1 in observe_steps:
+                    intermediate,_extra=retrieve(model,val,args.test_batch_size,True)
+                    observe(j+1,intermediate)
+                    del _extra
+                    model.train()
                 if cfg.get("diagnostic_avg",True) and j>=cfg.get("start",300):
                     with torch.no_grad():torch._foreach_lerp_(running,params,1./(j+1-cfg.get("start",300)))
             if 'student_seed' in cfg:
@@ -460,6 +477,16 @@ def run(work,out,configs):
             avg=torch.stack(losses).mean(0).tolist()
             assert all(torch.isfinite(p).all() for p in params)
             scores,extra=retrieve(model,val,args.test_batch_size,cfg.get("exact",False))
+            if observe_steps:
+                observe(len(train),scores)
+                record,values=selected
+                if record['batch'] != len(train):
+                    with torch.no_grad(): torch._foreach_copy_(params,values)
+                    scores,extra=retrieve(model,val,args.test_batch_size,True)
+                    if any(abs(scores[k]-record[k])>1e-6 for k in ('repo_map','repo_p')):
+                        raise ValueError('Intermediate replay mismatch')
+                scores['selected_update']=record['update']
+                scores['steps_per_epoch']=len(train)
             torch.save(checkpoint(),out/(name+'.pt'))
             torch.save([t.cpu() for t in extra],work/(out.name+'_'+name+'.pt'))
             if cfg.get('diagnostic_avg',True):

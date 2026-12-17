@@ -7,6 +7,7 @@ The epoch is the last digit of the checkpoint name. Open the configuration and u
 | Checkpoint | mAP@200 | P@200 | Joint margin | Zero hits | Tokens | Configuration | SHA-256 prefix |
 |---|---:|---:|---:|---:|---:|---|---|
 | [cuesym2](results/kd_cuecheck32_replay.json) | 81.699 | 79.397 | -0.603 | 139 | 2 | [kd_32cue](configs/kd_32cue.json) | `8ac0de402604` |
+| [peakcue2](results/kd_peakcheck32_replay.json) | 81.699 | 79.397 | -0.603 | 139 | 2 | [kd_32peak](configs/kd_32peak.json) | `d7152a2712c3` |
 | [ctpha2](results/kd_probecheck32_replay.json) | 81.695 | 79.352 | -0.648 | 142 | 2 | [kd_32probe](configs/kd_32probe.json) | `330f10f88a12` |
 | [ctratioc2](results/kd_probecheck32_replay.json) | 81.603 | 79.350 | -0.650 | 145 | 2 | [kd_32probe](configs/kd_32probe.json) | `f1791b7e34e9` |
 | [dlsingle2](results/kd_duelcheck32_replay.json) | 81.554 | 79.308 | -0.692 | 141 | 2 | [kd_32duel](configs/kd_32duel.json) | `7c7892a2ab16` |
@@ -89,6 +90,7 @@ The epoch is the last digit of the checkpoint name. Open the configuration and u
 | [cvrand2](results/kd_covcheck32_replay.json) | 81.355 | 79.069 | -0.931 | 140 | 2 | [kd_32cov](configs/kd_32cov.json) | `caa363fb6345` |
 | [seenboundary2](results/kd_witnesscheck32_replay.json) | 81.300 | 79.069 | -0.931 | 140 | 2 | [kd_32witness](configs/kd_32witness.json) | `d9677d247e8b` |
 | [changebase2](results/kd_changecheck32_replay.json) | 81.376 | 79.066 | -0.934 | 135 | 2 | [kd_32change](configs/kd_32change.json) | `7dc48f063396` |
+| [peakbase2](results/kd_peakcheck32_replay.json) | 81.376 | 79.066 | -0.934 | 135 | 2 | [kd_32peak](configs/kd_32peak.json) | `d1f44d790278` |
 | [apcontrol2](results/kd_planecheck32_replay.json) | 81.376 | 79.066 | -0.934 | 135 | 2 | [kd_32plane](configs/kd_32plane.json) | `2f5612709c63` |
 | [apstep2](results/kd_prefixcheck32_replay.json) | 81.376 | 79.066 | -0.934 | 135 | 2 | [kd_32prefix](configs/kd_32prefix.json) | `cb210efbff94` |
 | [setap2](results/kd_setcheck32_replay.json) | 81.376 | 79.066 | -0.934 | 135 | 2 | [kd_32set](configs/kd_32set.json) | `26cbce03c4a6` |
@@ -171,6 +173,7 @@ The epoch is the last digit of the checkpoint name. Open the configuration and u
 | [pairmixed2](results/kd_paircheck32_replay.json) | 80.986 | 78.653 | -1.347 | 143 | 2 | [kd_32pair](configs/kd_32pair.json) | `eff0f56f36f2` |
 | [mass3](results/kd_gallerycheck32_replay.json) | 80.906 | 78.650 | -1.350 | 162 | 3 | [kd_32gallery](configs/kd_32gallery.json) | `bf681c9e162d` |
 | [depthtrust3](results/kd_depthcheck32_replay.json) | 80.844 | 78.634 | -1.366 | 182 | 2 | [kd_32depth](configs/kd_32depth.json) | `be4a6d429287` |
+| [twopeakcue1](results/kd_peakcheck32_replay.json) | 80.897 | 78.633 | -1.367 | 141 | 2 | [kd_32peak](configs/kd_32peak.json) | `d22847174051` |
 | [twocuesym1](results/kd_tracecheck32_replay.json) | 80.897 | 78.633 | -1.367 | 141 | 2 | [kd_32trace](configs/kd_32trace.json) | `d66c925940e4` |
 | [sensitivityroll2](results/kd_planecheck32_replay.json) | 81.000 | 78.625 | -1.375 | 140 | 2 | [kd_32plane](configs/kd_32plane.json) | `43423f6639d1` |
 | [photomid2](results/kd_branchcheck32_replay.json) | 80.862 | 78.624 | -1.376 | 143 | 2 | [kd_32branch](configs/kd_32branch.json) | `e8da0ff59c48` |
@@ -184,6 +187,7 @@ The epoch is the last digit of the checkpoint name. Open the configuration and u
 | [twoipplacebo1](results/kd_vocabcheck32_replay.json) | 80.694 | 78.582 | -1.418 | 146 | 2 | [kd_32vocab](configs/kd_32vocab.json) | `1fc0b55ef0e8` |
 | [pairap2](results/kd_paircheck32_replay.json) | 80.774 | 78.569 | -1.431 | 141 | 2 | [kd_32pair](configs/kd_32pair.json) | `4734872f067a` |
 | [twobshape1](results/kd_nouncheck32_replay.json) | 80.623 | 78.560 | -1.440 | 139 | 2 | [kd_32noun](configs/kd_32noun.json) | `f8f278b2df01` |
+| [twopeakbase2](results/kd_peakcheck32_replay.json) | 80.644 | 78.558 | -1.442 | 162 | 2 | [kd_32peak](configs/kd_32peak.json) | `e5e8a024d6f6` |
 | [ctska2](results/kd_probecheck32_replay.json) | 80.748 | 78.554 | -1.446 | 147 | 2 | [kd_32probe](configs/kd_32probe.json) | `74612cdf5cc5` |
 | [slowphpool2](results/kd_splitcheck32_replay.json) | 80.610 | 78.549 | -1.451 | 163 | 3 | [kd_32split](configs/kd_32split.json) | `fd1c52657084` |
 | [alignpool3](results/kd_aligncheck32_replay.json) | 80.875 | 78.538 | -1.462 | 163 | 3 | [kd_32align](configs/kd_32align.json) | `a45148b6c1ca` |
@@ -217,6 +221,7 @@ The epoch is the last digit of the checkpoint name. Open the configuration and u
 | [contrastlow2](results/kd_contrastcheck32_replay.json) | 80.443 | 78.367 | -1.633 | 164 | 2 | [kd_32contrast](configs/kd_32contrast.json) | `1c672ad93b1a` |
 | [twoiphide1](results/kd_vocabcheck32_replay.json) | 80.403 | 78.362 | -1.638 | 160 | 2 | [kd_32vocab](configs/kd_32vocab.json) | `e087c107e071` |
 | [twoipweakall1](results/kd_vocabcheck32_replay.json) | 80.573 | 78.361 | -1.639 | 151 | 2 | [kd_32vocab](configs/kd_32vocab.json) | `3fcb677236f1` |
+| [onepeakcue2](results/kd_peakcheck32_replay.json) | 80.707 | 78.353 | -1.647 | 173 | 2 | [kd_32peak](configs/kd_32peak.json) | `bab9693581c9` |
 | [poolup2](results/kd_scalecheck32_replay.json) | 80.678 | 78.353 | -1.647 | 156 | 2 | [kd_32scale](configs/kd_32scale.json) | `2e583ec1e7ba` |
 | [twoipfull1](results/kd_vocabcheck32_replay.json) | 80.493 | 78.351 | -1.649 | 158 | 2 | [kd_32vocab](configs/kd_32vocab.json) | `5992007d6119` |
 | [twoipweak1](results/kd_vocabcheck32_replay.json) | 80.495 | 78.348 | -1.652 | 136 | 2 | [kd_32vocab](configs/kd_32vocab.json) | `685e8dd78d18` |
@@ -257,6 +262,7 @@ The epoch is the last digit of the checkpoint name. Open the configuration and u
 | [planeroll2](results/kd_planecheck32_replay.json) | 80.413 | 78.180 | -1.820 | 136 | 2 | [kd_32plane](configs/kd_32plane.json) | `1d7452c447df` |
 | [outref2](results/kd_outpromptcheck32_replay.json) | 80.429 | 78.172 | -1.828 | 135 | 2 | [kd_32outprompt](configs/kd_32outprompt.json) | `89031d4778c5` |
 | [outpool2](results/kd_outpromptcheck32_replay.json) | 80.558 | 78.165 | -1.835 | 148 | 2 | [kd_32outprompt](configs/kd_32outprompt.json) | `96d88b511e03` |
+| [onepeakbase2](results/kd_peakcheck32_replay.json) | 80.525 | 78.149 | -1.851 | 173 | 2 | [kd_32peak](configs/kd_32peak.json) | `f55452179fa8` |
 | [onecueflip2](results/kd_tracecheck32_replay.json) | 80.453 | 78.143 | -1.857 | 159 | 2 | [kd_32trace](configs/kd_32trace.json) | `5625dd8b9b97` |
 | [pathhalf2](results/kd_flowcheck32_replay.json) | 80.464 | 78.127 | -1.873 | 120 | 2 | [kd_32flow](configs/kd_32flow.json) | `1a8b1a53846c` |
 | [oneipfull2](results/kd_vocabcheck32_replay.json) | 80.390 | 78.127 | -1.873 | 153 | 2 | [kd_32vocab](configs/kd_32vocab.json) | `2efac5313f2f` |

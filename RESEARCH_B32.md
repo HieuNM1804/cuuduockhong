@@ -369,7 +369,7 @@ The second study uses products of centered differences in each sketch and photo 
 | Two-way cyclic | 80.552 | 78.333 | 81,359 | 42,898 |
 | Two-way shuffled cues | 80.730 | 78.469 | 77,561 | 47,593 |
 | One-way hard | 80.821 | 78.607 | 77,683 | 44,990 |
-| Hide both names, .05 | 80.718 | 78.514 | 76,487 | 44,567 |
+| Hide both names, .05 | 80.718 | 78.513 | 76,487 | 44,567 |
 | Full vocabulary, .05 | 80.704 | 78.472 | 78,584 | 44,649 |
 | Shifted mask, .05 | 80.799 | 78.571 | 76,564 | 44,460 |
 | Hide both names, .015 | 80.714 | 78.425 | 76,844 | 44,469 |
@@ -382,3 +382,14 @@ Each count is the mean number of incorrect gallery slots across both query direc
 Sixteen single-factor changes to `cuesym` at seed 42 tested learning rate, cue loss strength, photo gradient ratio and each text temperature. No change improved the joint score. The closest, photo temperature .12, scored 81.695 / 79.352 against 81.699 / 79.397. Across the 57 trials we evaluated two epochs and replayed the better joint checkpoint from raw images. All 113 tests passed in the final Colab job. None of the trials establish what happens beyond the second epoch.
 
 Sources for this comparison include the [two-way objective](src/duel.py), [masked vocabulary objective](src/implicit.py), [competitor replay](results/kd_duelcheck32_replay.json), [additional seeds](results/kd_rivalcheck32_replay.json), [masked vocabulary replay](results/kd_hiddencheck32_replay.json), [paired controls](results/kd_vocabcheck32_replay.json) and [sensitivity replay](results/kd_probecheck32_replay.json).
+
+## Does an early drop justify stopping mid-epoch?
+
+The same ten evaluations per run on the 21 unseen categories yielded the following results. Each cell contains mAP@200 / P@200 and the cumulative optimizer update. An epoch contains 899 updates. The final digit of each checkpoint name identifies its epoch. Read `selected_update` in the log for the exact step.
+
+| Objective | Seed 42 | Seed 137 | Seed 271 | Mean |
+|---|---:|---:|---:|---:|
+| AP | 81.376 / 79.066 at 1798 | 80.525 / 78.149 at 1124 | 80.644 / 78.558 at 1574 | 80.848 / 78.591 |
+| Symmetric cues | 81.699 / 79.397 at 1798 | 80.707 / 78.353 at 1574 | 80.897 / 78.633 at 899 | 81.101 / 78.794 |
+
+With this equal evaluation budget, symmetric cues improved both metrics over AP in all three runs. All twelve epoch endpoints exactly reproduced the earlier logs. Selecting a snapshot for replay leaves the live optimizer parameters intact for the next epoch. Seed 42 cue precision fell from 78.613 at update 450 to 77.908 at 675 and reached 79.397 at 1798. Stopping at the first within-epoch dip would lose this recovery. This experiment does not establish recovery after epoch two. [Training curves](results/kd_32peak.json) and [replay](results/kd_peakcheck32_replay.json).

@@ -1,0 +1,131 @@
+{
+  "peakbase": {
+    "lr": 0.05,
+    "sk_w": 1.5,
+    "epochs": 2,
+    "early_stop": true,
+    "diagnostic_avg": false,
+    "exact": true,
+    "tokens": 2,
+    "adaptive": false,
+    "tail": 0.25,
+    "coverage": "mass",
+    "rank_stat": "ap",
+    "student_seed": 42,
+    "observe_steps": [
+      225,
+      450,
+      675,
+      787
+    ]
+  },
+  "peakcue": {
+    "lr": 0.05,
+    "sk_w": 1.5,
+    "epochs": 2,
+    "early_stop": true,
+    "diagnostic_avg": false,
+    "exact": true,
+    "tokens": 2,
+    "adaptive": false,
+    "tail": 0.25,
+    "coverage": "mass",
+    "rank_stat": "ap",
+    "photo_ratio": 5.0,
+    "student_seed": 42,
+    "cue": "symmetric",
+    "cue_weight": 0.05,
+    "observe_steps": [
+      225,
+      450,
+      675,
+      787
+    ]
+  },
+  "onepeakbase": {
+    "lr": 0.05,
+    "sk_w": 1.5,
+    "epochs": 2,
+    "early_stop": true,
+    "diagnostic_avg": false,
+    "exact": true,
+    "tokens": 2,
+    "adaptive": false,
+    "tail": 0.25,
+    "coverage": "mass",
+    "rank_stat": "ap",
+    "student_seed": 137,
+    "observe_steps": [
+      225,
+      450,
+      675,
+      787
+    ]
+  },
+  "onepeakcue": {
+    "lr": 0.05,
+    "sk_w": 1.5,
+    "epochs": 2,
+    "early_stop": true,
+    "diagnostic_avg": false,
+    "exact": true,
+    "tokens": 2,
+    "adaptive": false,
+    "tail": 0.25,
+    "coverage": "mass",
+    "rank_stat": "ap",
+    "photo_ratio": 5.0,
+    "student_seed": 137,
+    "cue": "symmetric",
+    "cue_weight": 0.05,
+    "observe_steps": [
+      225,
+      450,
+      675,
+      787
+    ]
+  },
+  "twopeakbase": {
+    "lr": 0.05,
+    "sk_w": 1.5,
+    "epochs": 2,
+    "early_stop": true,
+    "diagnostic_avg": false,
+    "exact": true,
+    "tokens": 2,
+    "adaptive": false,
+    "tail": 0.25,
+    "coverage": "mass",
+    "rank_stat": "ap",
+    "student_seed": 271,
+    "observe_steps": [
+      225,
+      450,
+      675,
+      787
+    ]
+  },
+  "twopeakcue": {
+    "lr": 0.05,
+    "sk_w": 1.5,
+    "epochs": 2,
+    "early_stop": true,
+    "diagnostic_avg": false,
+    "exact": true,
+    "tokens": 2,
+    "adaptive": false,
+    "tail": 0.25,
+    "coverage": "mass",
+    "rank_stat": "ap",
+    "photo_ratio": 5.0,
+    "student_seed": 271,
+    "cue": "symmetric",
+    "cue_weight": 0.05,
+    "observe_steps": [
+      225,
+      450,
+      675,
+      787
+    ]
+  }
+}
