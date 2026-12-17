@@ -355,3 +355,30 @@ All three symmetric runs outscore the directed variant, but the margin over perm
 At seed 42, `cuesym2` improves on `swdir2` by 0.119 mAP and 0.097 P, reducing zero-hit queries from 147 to 139 and queries below .20 precision from 1,005 to 993. Window P improves 2.552 points while door loses 2.616 and saw loses 3.059. The number of door results retrieved for window sketches decreases by 2,645, but the reverse confusion increases by 3,486. The combined pair therefore has 841 more incorrect retrievals. A gain on one class can reflect a change in preference between labels without better separation.
 
 A useful next test is to compare two different photos of the same class with an otherwise identical set of distractors and ask which changes in local evidence consistently track which source was drawn. Use both directions of each confusion pair, shuffled-source controls and fixed seeds before interpreting a score gain. The original domain KL remains fixed. [Code](src/cue_channel.py), [training diagnostics](results/kd_32cue.json), [first replay](results/kd_cuecheck32_replay.json), [replication](results/kd_tracecheck32_replay.json). All 109 tests passed on Colab.
+
+## Do difficult alternatives or missing class names help?
+
+We ran 57 additional Colab G4 trials on the original images. For each training pair i the photo is sampled from the sketch category. The two-way score compares the sum for assignments (i,i) and (j,j) against (i,j) and (j,i). For each sketch, the eight other-class candidates with the smallest teacher assignment gaps form the hard set. The student matches a vector of contributions to this gap from the 32 cue tables. Any additive bias specific to one photo or one sketch cancels. A one-way control keeps the same competitors but compares only the two scores for sketch i.
+
+The second study uses products of centered differences in each sketch and photo pair's CLIP text scores. Hiding removes the two corresponding category names from this auxiliary term only. The placebo removes two shifted names. The AP and alternative text terms still have the complete seen vocabulary. Both studies retain the original domain KD.
+
+| Three-seed mean | mAP@200 | P@200 | Window and door errors | Saw and sword errors |
+|---|---:|---:|---:|---:|
+| Original symmetric cues | 80.965 | 78.668 | 78,567 | 45,369 |
+| Two-way hard | 80.876 | 78.583 | 78,612 | 47,403 |
+| Two-way cyclic | 80.552 | 78.333 | 81,359 | 42,898 |
+| Two-way shuffled cues | 80.730 | 78.469 | 77,561 | 47,593 |
+| One-way hard | 80.821 | 78.607 | 77,683 | 44,990 |
+| Hide both names, .05 | 80.718 | 78.514 | 76,487 | 44,567 |
+| Full vocabulary, .05 | 80.704 | 78.472 | 78,584 | 44,649 |
+| Shifted mask, .05 | 80.799 | 78.571 | 76,564 | 44,460 |
+| Hide both names, .015 | 80.714 | 78.425 | 76,844 | 44,469 |
+| Full vocabulary, .015 | 80.720 | 78.492 | 77,677 | 43,879 |
+| Shifted mask, .015 | 80.796 | 78.522 | 77,358 | 44,345 |
+| Shifted teacher scores, .015 | 80.599 | 78.409 | 78,441 | 43,223 |
+
+Each count is the mean number of incorrect gallery slots across both query directions in the top 200. Hashes for prompt initialization, sketch order and sampled photos matched for each seed. The hard set helps against cyclic selection at all three seeds, but the two-way loss underperforms the original cue method and increases saw and sword confusions at every seed. The shifted mask beats hiding the correct names in both mean metrics at each weight. These are negative results for both proposed mechanisms.
+
+Sixteen single-factor changes to `cuesym` at seed 42 tested learning rate, cue loss strength, photo gradient ratio and each text temperature. No change improved the joint score. The closest, photo temperature .12, scored 81.695 / 79.352 against 81.699 / 79.397. Across the 57 trials we evaluated two epochs and replayed the better joint checkpoint from raw images. All 113 tests passed in the final Colab job. None of the trials establish what happens beyond the second epoch.
+
+Sources for this comparison include the [two-way objective](src/duel.py), [masked vocabulary objective](src/implicit.py), [competitor replay](results/kd_duelcheck32_replay.json), [additional seeds](results/kd_rivalcheck32_replay.json), [masked vocabulary replay](results/kd_hiddencheck32_replay.json), [paired controls](results/kd_vocabcheck32_replay.json) and [sensitivity replay](results/kd_probecheck32_replay.json).

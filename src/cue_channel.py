@@ -131,8 +131,15 @@ class CueChannel:
         photo,sketch = features[:2]
         x = soft(sketch,self.student[0])
         y = soft(photo,self.student[1])
+        mode = cfg.get('duel')
+        if mode:
+            from src.duel import align, choices
+            mask = choices(features, indices[2], mode, cfg.get('rivals',8))
         target = center(ref)
         def distance(a,b):
-            pred = center(scores(a,b,h[fold]))
+            raw = scores(a,b,h[fold])
+            if mode:
+                return align(raw,ref,mask,mode)
+            pred = center(raw)
             return 1-F.cosine_similarity(pred,target,dim=1).mean()
         return distance(x,y.detach())+cfg['photo_ratio']*distance(x.detach(),y)

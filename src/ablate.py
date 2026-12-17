@@ -326,6 +326,9 @@ def run(work,out,configs):
                     raise ValueError('Frozen targets require current indices')
                 indices = resident.orders[epoch][:,j]
                 mod = mod + cfg['keep_weight']*fixed.loss(features,indices,cfg['preserve'])
+            if cfg.get('implicit'):
+                from src.implicit import loss as implicit_loss
+                mod = mod + cfg['implicit_weight']*implicit_loss(features,batch[-1],cfg)
             if cfg.get('cue'):
                 if cfg.get('graph'):
                     raise ValueError('Cue supervision needs current row indices')
