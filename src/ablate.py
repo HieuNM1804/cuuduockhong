@@ -190,13 +190,29 @@ def run(work,out,configs):
         redraws, results['redraw'] = redraw_bank(train.dataset, model.get_teacher_text_features()[0])
         if grounding is None:
             grounding = {}
-    if any(c.get('redraw_rank') for c in configs.values()):
+    if any(c.get('redraw_rank') or c.get('covariance') for c in configs.values()):
         from src.redraw_rank import dictionary, pairs as references, partners, redraw_loss
         if resident is None:
             raise ValueError('Use SBIR_RESIDENT=1 for paired drawings')
         model.eval()
         frames = dictionary(model)
         references_by_kind, results['reference_pairs'] = references(train.dataset)
+    if any(c.get('covariance') for c in configs.values()):
+        from src.redraw_cov import RedrawCovariance
+        covs = {key: RedrawCovariance(references_by_kind[key], resident.ts)
+                for key in ('same', 'shuffled')}
+        results['covariance_stats'] = {k: v.stats for k,v in covs.items()}
+    if any(c.get('binding') or c.get('cue') for c in configs.values()):
+        from src.shape_binding import bank as binding_bank, loss as binding_loss
+        model.eval()
+        binding, results['binding_digest'] = binding_bank(work, model, train.dataset)
+        torch.cuda.empty_cache()
+    if any(c.get('cue') for c in configs.values()):
+        from src.cue_channel import CueChannel
+        if resident is None:
+            raise ValueError('Cue estimation needs seen source photo indices')
+        cue = CueChannel(resident, binding)
+        results['cue_diagnostics'] = cue.stats
     if any(c.get('preserve') for c in configs.values()):
         from src.preserve import Preserve
         model.eval()
@@ -310,6 +326,19 @@ def run(work,out,configs):
                     raise ValueError('Frozen targets require current indices')
                 indices = resident.orders[epoch][:,j]
                 mod = mod + cfg['keep_weight']*fixed.loss(features,indices,cfg['preserve'])
+            if cfg.get('cue'):
+                if cfg.get('graph'):
+                    raise ValueError('Cue supervision needs current row indices')
+                row_ids = resident.orders[epoch][:, j]
+                mod = mod + cfg['cue_weight'] * cue.loss(features, row_ids, cfg)
+            if cfg.get('binding'):
+                mod = mod + cfg['binding_weight'] * binding_loss(features,binding,cfg)
+            if cfg.get('covariance'):
+                if cfg.get('graph'):
+                    raise ValueError('Covariance requires indices for each batch')
+                cov = covs[cfg['group']]
+                rows = resident.orders[epoch][0,j]
+                mod = mod + cfg['cov_weight'] * cov.loss(rows, sketch, photo, tp, frames, cfg)
             if cfg.get('redraw_rank'):
                 idx = peers[resident.orders[epoch][0,j]]
                 weight=cfg['redraw_weight']

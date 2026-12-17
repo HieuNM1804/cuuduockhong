@@ -4,7 +4,7 @@ The joint target is 82 mAP@200 and 80 P@200 from one student. The experiments us
 
 [Verified checkpoint leaderboard](LEADERBOARD.md) lists the raw-image replay scores, configuration files and checkpoint digests. Rebuild it with `python leaderboard.py`.
 
-[G4 research notes and matched controls](RESEARCH_B32.md) cover 131 replayed checkpoints across text projections, repeated drawings, gradient constraints, sensitivity of gallery order to text edits and retrieval set semantics. The retained student is `swdir2` at 81.580 mAP@200 and 79.300 P@200. It learns which pairs of gallery photos reverse their order across two drawings of the same reference. Training uses extra instance information. The three-seed mean ties the permuted-gallery control to within 0.015 points on both metrics. [Configuration](configs/kd_32switch.json).
+[G4 experiments and matched controls](RESEARCH_B32.md) now include a study of 32 contrasting shape descriptions. The retained student is `cuesym2`, seed 42, epoch 2, with **81.699 mAP@200 and 79.397 P@200**. The [configuration](configs/kd_32cue.json) uses extra training metadata connecting drawings to source photos. The [replay](results/kd_cuecheck32_replay.json) evaluates the original images. The mean over three seeds is 80.965 / 78.668. The earlier `refroll` control still edges this mean at 81.007 / 78.708. Neither meets the joint target. Use `SBIR_RESIDENT=1` with the Sketchy split 2 training data and cached DFN5B teacher. The two frozen text encoders also build a reusable text cache on the first run.
 
 ## G4 replication on December 17, 2026
 

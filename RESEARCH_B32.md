@@ -1,6 +1,6 @@
 # What survives a change of drawing in CLIP retrieval?
 
-Exploratory experiments on Sketchy-Ext split 2, 17 December 2026. All student training and retrieval evaluation ran on Colab G4. The student is CLIP ViT-B/32 with two independent deep prompt tokens per branch at each of 12 layers. We reused the same frozen DFN5B teacher features. We kept the original sketch-to-photo symmetric KL at temperature 0.07 with coefficient 2. There are no new transforms or inference inputs. We selected epochs on 21 unseen categories. Those categories have influenced model development, so the scores are exploratory. A confirmatory evaluation requires a fresh held-out split or dataset and a frozen recipe.
+Exploratory experiments on Sketchy-Ext split 2, 17-18 December 2026. All student training and retrieval evaluation ran on Colab G4. The student is CLIP ViT-B/32 with two independent deep prompt tokens per branch at each of 12 layers. We reused the same frozen DFN5B teacher features. We kept the original sketch-to-photo symmetric KL at temperature 0.07 with coefficient 2. There are no new transforms or inference inputs. We selected epochs on 21 unseen categories. Those categories have influenced model development, so the scores are exploratory. A confirmatory evaluation requires a fresh held-out split or dataset and a frozen recipe.
 
 ## Related work and claims to avoid
 
@@ -300,3 +300,58 @@ Each cell gives mAP@200 / P@200 measured from original images. The teacher diges
 | Different reference | 81.446 / 79.161 | 79.766 / 77.583 | 80.443 / 78.224 | 80.552 / 78.323 |
 
 Signed reversals lose 0.014 mAP and 0.003 P on average to a gallery permutation. The seed 42 record does not establish that correspondence between teacher and student photo pairs caused the improvement. [Log](results/kd_32ordinal.json) and [raw-image replay](results/kd_ordinalcheck32_replay.json).
+
+## Can a single sketch predict variation across drawings?
+
+[ProbVLM](https://openaccess.thecvf.com/content/ICCV2023/papers/Upadhyay_ProbVLM_Probabilistic_Adapter_for_Frozen_Vison-Language_Models_ICCV_2023_paper.pdf) and [ProLIP](https://arxiv.org/abs/2410.18857) address uncertainty in image and text embeddings. [DisAmb](https://openaccess.thecvf.com/content/CVPR2026/papers/Zhou_Modeling_the_Visual_Ambiguity_of_Human_Sketches_CVPR_2026_paper.pdf) uses ambiguity scores, masks and auxiliary tasks to address sketch and photo mismatch. Here the observable is which gallery scores co-vary across natural redraws. The hypothesis requires other drawings of a training photo to be more informative than randomly regrouped drawings of the same class.
+
+For each training query, exclude the query itself. For each remaining sketch of that source photograph, center its teacher scores over the batch gallery. Take the sample covariance across those sketches. The 57,531 eligible queries have at least two other drawings. For text coordinates a of one student sketch and the column-centered matrix B of gallery coordinates, the student prediction is `B diag(a^2) B^T`. This would be the covariance from independent unit-variance multiplicative noise in each text coordinate. We compute it directly, without sampling. Remove the batch mean from unit-normalized matrices, then match their directions by cosine. Use the cached teacher and the original AP-based modality loss with pooled alternatives throughout.
+
+| Seed 42, epoch 2 | mAP@200 | P@200 | Zero hits | P below .20 |
+|---|---:|---:|---:|---:|
+| Matched | 81.427 | 79.110 | 149 | 1,012 |
+| Cycle gallery positions | 81.465 | 79.190 | 139 | 1,033 |
+| Regroup within class | 81.504 | 79.141 | 145 | 1,033 |
+| Diagonal only | 81.343 | 79.073 | 143 | 1,017 |
+| Random basis | 81.355 | 79.069 | 140 | 1,029 |
+| Rotate text basis | 81.419 | 79.179 | 147 | 1,042 |
+| Matched with weight .01 | 81.464 | 79.109 | 144 | 1,020 |
+
+The matched setting at .05 trails both broken correspondence controls on both retrieval metrics. Fewer very low precision queries coexist with more zero-hit queries. The experiment offers no clear reason to attribute gains to the correct gallery covariance. This is a single-seed screen. All 103 tests passed. [Training log](results/kd_32cov.json), [raw-image replay](results/kd_covcheck32_replay.json), [implementation](src/redraw_cov.py).
+
+## Does the object name change which shape details transfer?
+
+[ARO](https://arxiv.org/abs/2210.01936) finds that good retrieval can coexist with incorrect object-attribute binding. We used both frozen text encoders to express 32 pairs of opposing shape terms in each of 104 training nouns for photos and sketches. Subtracting the mean over nouns isolates a noun-dependent component. For each shape contrast, take the inner product of a drawing and a gallery image over those nouns. Match the resulting shape-by-gallery array between student and teacher. This uses generic text probes during training only. We do not have human annotations verifying whether each attribute is actually present.
+
+| Method | Mean mAP@200 | Mean P@200 |
+|---|---:|---:|
+| Noun-dependent | 80.773 | 78.420 |
+| Permute nouns on photo side | 80.704 | 78.444 |
+| Permute shape axis | 80.677 | 78.471 |
+| Permute gallery | 80.631 | 78.383 |
+| Mean over nouns only | 80.822 | 78.476 |
+| Keep both components | 80.723 | 78.501 |
+| Noun-dependent at three times the weight | 80.710 | 78.325 |
+
+Generic shape contrasts beat the noun-dependent model in the mean. Increasing its weight improved window and hurt door precision against signed order switches at every seed. This motivates testing generic cues directly. [Code](src/shape_binding.py), [seed 42](results/kd_bindcheck32_replay.json), [seeds 137 and 271](results/kd_nouncheck32_replay.json).
+
+## What survives in a drawing of a particular photograph?
+
+Consider two photos from the same category. Compare shape agreement between a sketch and its actual source against agreement with a different source. Each of 32 text contrasts has three evidence levels in each modality. Weak evidence is an empirical bin, not an annotation that a human left out the feature. Compare the two 3 by 3 frequency tables using `H = log((paired + 2) / (permuted + 2))` elementwise, then use `(H + H^T) / 2`. The paired and permuted samples share both marginals. Extra source identifiers from filenames are required for 57,585 eligible training sketches. We split 104 training classes into four folds. The thresholds and H for a query exclude its class fold. Text directions average all 104 training nouns. No held-out evaluation category enters these tables.
+
+The teacher returns a score for each shape contrast and gallery photo using discrete states. The student uses differentiable states with batch standardization. Match centered arrays by cosine using separate gradients for sketch and photo, with weights .05 and .25 inside modality KD. The original AP-based text KD and domain KL remain active. No extra computation at retrieval. A training-fold diagnostic asks which of two same-class photos was the source. Mean accuracy was 61.70% for the symmetric table, 60.33% for a fixed linear table and 66.61% for teacher cosine. This diagnostic measures source matching, distinct from category retrieval.
+
+| mAP@200 / P@200 | Seed 42 | Seed 137 | Seed 271 | Mean |
+|---|---:|---:|---:|---:|
+| AP control | 81.376 / 79.066 | 80.360 / 78.013 | 80.203 / 78.126 | 80.646 / 78.401 |
+| Earlier refroll | 81.575 / 79.269 | 80.737 / 78.450 | 80.710 / 78.405 | 81.007 / 78.708 |
+| Symmetric | 81.699 / 79.397 | 80.299 / 77.975 | 80.897 / 78.633 | 80.965 / 78.668 |
+| Directed | 81.546 / 79.255 | 79.992 / 77.650 | 80.543 / 78.293 | 80.694 / 78.399 |
+| Fixed linear | 81.557 / 79.228 | 80.310 / 77.964 | 80.546 / 78.265 | 80.804 / 78.486 |
+| Permute gallery with symmetric table | 81.540 / 79.226 | 80.453 / 78.143 | 80.599 / 78.419 | 80.864 / 78.596 |
+
+All three symmetric runs outscore the directed variant, but the margin over permuting the gallery is 0.101 mAP and 0.072 P on average, reversing at seed 137. The same seed shows a loss to the AP control. Initial parameters and per-epoch sample ordering match within each seed for the new cue, binding and order-switch experiments. The best epochs among the two evaluated were 2, 2 and 1 for seeds 42, 137 and 271. There is no evidence here about recovery after epoch 2. A fixed method evaluated on new test data is needed to separate generalization from repeated selection.
+
+At seed 42, `cuesym2` improves on `swdir2` by 0.119 mAP and 0.097 P, reducing zero-hit queries from 147 to 139 and queries below .20 precision from 1,005 to 993. Window P improves 2.552 points while door loses 2.616 and saw loses 3.059. The number of door results retrieved for window sketches decreases by 2,645, but the reverse confusion increases by 3,486. The combined pair therefore has 841 more incorrect retrievals. A gain on one class can reflect a change in preference between labels without better separation.
+
+A useful next test is to compare two different photos of the same class with an otherwise identical set of distractors and ask which changes in local evidence consistently track which source was drawn. Use both directions of each confusion pair, shuffled-source controls and fixed seeds before interpreting a score gain. The original domain KL remains fixed. [Code](src/cue_channel.py), [training diagnostics](results/kd_32cue.json), [first replay](results/kd_cuecheck32_replay.json), [replication](results/kd_tracecheck32_replay.json). All 109 tests passed on Colab.
