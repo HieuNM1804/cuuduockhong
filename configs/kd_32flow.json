@@ -1,0 +1,52 @@
+{
+  "pathbase": {
+    "lr": 0.05,
+    "sk_w": 1.5,
+    "epochs": 2,
+    "early_stop": true,
+    "diagnostic_avg": false,
+    "exact": true,
+    "tokens": 2
+  },
+  "pathforward": {
+    "lr": 0.05,
+    "sk_w": 1.5,
+    "epochs": 2,
+    "early_stop": true,
+    "diagnostic_avg": false,
+    "exact": true,
+    "tokens": 2,
+    "path_kd": "forward"
+  },
+  "pathfree": {
+    "lr": 0.05,
+    "sk_w": 1.5,
+    "epochs": 2,
+    "early_stop": true,
+    "diagnostic_avg": false,
+    "exact": true,
+    "tokens": 2,
+    "path_kd": "free"
+  },
+  "pathline": {
+    "lr": 0.05,
+    "sk_w": 1.5,
+    "epochs": 2,
+    "early_stop": true,
+    "diagnostic_avg": false,
+    "exact": true,
+    "tokens": 2,
+    "path_kd": "line"
+  },
+  "pathhalf": {
+    "lr": 0.05,
+    "sk_w": 1.5,
+    "epochs": 2,
+    "early_stop": true,
+    "diagnostic_avg": false,
+    "exact": true,
+    "tokens": 2,
+    "path_kd": "forward",
+    "path_strength": 0.5
+  }
+}

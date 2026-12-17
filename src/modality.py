@@ -111,6 +111,8 @@ def modality(features, cfg, labels=None, grounding=None):
             t = t / t.std(-1,keepdim=True).clamp_min(1e-5)
         t_temp = cfg.get(name+"_t",temp)
         target = t/t_temp
+        if name == 'sk' and cfg.get('redraw'):
+            target = t.lerp(grounding['redraw'], cfg.get('redraw_mix', .5)) / t_temp
         if method == "cross":
             # Route evidence through the opposite teacher's fixed text basis.
             opposite = T @ unit(other_ta).T

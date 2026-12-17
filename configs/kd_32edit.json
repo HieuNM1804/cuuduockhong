@@ -1,0 +1,61 @@
+{
+  "editbase": {
+    "lr": 0.05,
+    "sk_w": 1.5,
+    "epochs": 2,
+    "early_stop": true,
+    "diagnostic_avg": false,
+    "exact": true,
+    "tokens": 2
+  },
+  "edittangent": {
+    "lr": 0.05,
+    "sk_w": 1.5,
+    "epochs": 2,
+    "early_stop": true,
+    "diagnostic_avg": false,
+    "exact": true,
+    "tokens": 2,
+    "concept_order": "tangent"
+  },
+  "editpermute": {
+    "lr": 0.05,
+    "sk_w": 1.5,
+    "epochs": 2,
+    "early_stop": true,
+    "diagnostic_avg": false,
+    "exact": true,
+    "tokens": 2,
+    "concept_order": "permute"
+  },
+  "editflat": {
+    "lr": 0.05,
+    "sk_w": 1.5,
+    "epochs": 2,
+    "early_stop": true,
+    "diagnostic_avg": false,
+    "exact": true,
+    "tokens": 2,
+    "concept_order": "flat"
+  },
+  "editslope": {
+    "lr": 0.05,
+    "sk_w": 1.5,
+    "epochs": 2,
+    "early_stop": true,
+    "diagnostic_avg": false,
+    "exact": true,
+    "tokens": 2,
+    "concept_order": "slope"
+  },
+  "editreverse": {
+    "lr": 0.05,
+    "sk_w": 1.5,
+    "epochs": 2,
+    "early_stop": true,
+    "diagnostic_avg": false,
+    "exact": true,
+    "tokens": 2,
+    "concept_order": "reverse"
+  }
+}

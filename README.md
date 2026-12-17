@@ -4,6 +4,8 @@ The joint target is 82 mAP@200 and 80 P@200 from one student. The experiments us
 
 [Verified checkpoint leaderboard](LEADERBOARD.md) lists the raw-image replay scores, configuration files and checkpoint digests. Rebuild it with `python leaderboard.py`.
 
+[G4 research notes and matched controls](RESEARCH_B32.md) cover text projections, repeated drawings and the effect of language gradients on retrieval. The retained checkpoint is unchanged.
+
 ## G4 replication on December 17, 2026
 
 | Training device | Raw image evaluation | Student | mAP@200 | P@200 |

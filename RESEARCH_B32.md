@@ -1,0 +1,64 @@
+# What survives a change of drawing in CLIP retrieval?
+
+Exploratory experiments on Sketchy-Ext split 2, 17 December 2026. All student training and retrieval evaluation ran on Colab G4. The student is CLIP ViT-B/32 with two independent deep prompt tokens per branch at each of 12 layers. We reused the same frozen DFN5B teacher features. We kept the original sketch-to-photo symmetric KL at temperature 0.07 with coefficient 2. There are no new transforms or inference inputs. We selected epochs on 21 unseen categories. Those categories have influenced model development, so the scores are exploratory. A confirmatory evaluation requires a fresh held-out split or dataset and a frozen recipe.
+
+## Related work and claims to avoid
+
+* [Wang et al., ACM MM 2022, PSKD](https://www.sigmm.org/opentoc/MM2022-TOC) rebuild the teacher signal using learned category prototypes and their correlations. The proceedings explicitly describe Transformer teachers. Filtering a teacher by class confidence or simply switching to CLIP is a weak distinction.
+* [TinyCLIP, ICCV 2023](https://arxiv.org/abs/2309.12314) transfers affinities. [CLIP-KD, CVPR 2024](https://arxiv.org/abs/2307.12732) compares feature, relational, gradient and contrastive supervision. [CLIP-RD, 2026 preprint](https://arxiv.org/abs/2603.25383) studies relations across teacher and student modalities. Additional similarity matrices alone are weak evidence of novelty.
+* [DisAmb, CVPR 2026](https://openaccess.thecvf.com/content/CVPR2026/papers/Zhou_Modeling_the_Visual_Ambiguity_of_Human_Sketches_CVPR_2026_paper.pdf) already addresses ambiguous supervision and separates structure from appearance. [StyleMeUp](https://arxiv.org/abs/2103.15706) addresses drawing style in category and instance retrieval. [Cross-Modal Fusion Distillation](https://arxiv.org/abs/2210.10486) uses cross-modal pairs to form fused representations. Pairing, an invariance goal or consensus averaging alone cannot establish novelty.
+
+## Does a decomposition of cross-domain scores help?
+
+For each branch, split a unit feature into its projection onto differences of normalized class texts and its orthogonal remainder. This gives `s = u + r` for sketches and `p = v + q` for photos. All four teacher and student text banks have contrast rank 103. A raw dot product is the sum of `u.v`, `r.v`, `u.q` and `r.q`. A constructed example in `tests/test_interactions.py` keeps both native text distributions and all sketch-photo scores fixed while reversing both mixed terms. This is a representational ambiguity. It does not establish that reproducing the teacher decomposition is useful.
+
+The student matches row-centered score matrices by cosine distance. Mixed uses separate channels for `r.v` and `u.q`. Signed takes their difference. Raw matches the original score and residual uses `r.q`. The extra term has coefficient 0.25 inside the modality objective. The domain term is unmodified.
+
+| Selected student | mAP@200 | P@200 | Zero hits | P below .20 |
+|---|---:|---:|---:|---:|
+| basepair2 | 81.276 | 78.967 | 138 | 1006 |
+| pairmixed2 | 80.986 | 78.653 | 143 | 1080 |
+| pairsigned2 | 80.956 | 78.683 | 146 | 1049 |
+| pairraw3 | 81.113 | 78.666 | 163 | 1017 |
+| pairresidual2 | 81.324 | 78.949 | 140 | 1013 |
+| pairap2 | 80.774 | 78.569 | 141 | 1074 |
+
+[Logs](results/kd_32pair.json) and [original-image replay](results/kd_paircheck32_replay.json). All 72 tests passed. Against basepair2, pairmixed2 raised saw precision by 2.79 points but reduced mouse by 4.09 and bat by 3.40. It increased the number of queries below .20 precision from 1006 to 1080. The residual control gained only 0.048 mAP and lost 0.019 P. None of these experiments improved both metrics. The stronger AP + pooling recipe scored 81.376 / 79.066 in [the earlier matched G4 run](results/kd_witnesscheck32_replay.json), compared with 80.774 / 78.569 when combined with the mixed loss.
+
+## Reference photographs as a diagnostic
+
+We matched sketch filename stems within each seen category to an actual reference photo. 57,585 of 57,587 sketches had another drawing of the same reference, across 10,398 references. This is extra instance supervision. Unique sketches retain the original target in the direct experiment. Sketches need not be independent across authors.
+
+Each training sketch supplied a teacher vector of 104 centered sketch-text scores. The direct experiment averaged that vector equally with the mean of the other drawings of its reference. A control permuted group membership within category, preserving group sizes. The prediction experiments fit ridge regression in four folds with disjoint seen classes to predict the other drawings' mean. Held-out classes here belong to the training split. All five runs used seed 42 and two epochs. All 74 tests passed.
+
+| Student | mAP@200 | P@200 | Zero hits | P below .20 |
+|---|---:|---:|---:|---:|
+| drawbase2 | 81.276 | 78.967 | 138 | 1006 |
+| drawsame2 | 80.637 | 78.521 | 147 | 1036 |
+| drawshuffle2 | 80.920 | 78.714 | 136 | 1032 |
+| drawsamepredict2 | 80.429 | 78.046 | 127 | 1076 |
+| drawshufflepredict2 | 80.392 | 77.977 | 132 | 1096 |
+
+[Logs](results/kd_32draw.json) and [replay](results/kd_drawcheck32_replay.json). Drawings from the same photo are closer in teacher text scores than random within-category controls. The direct same-reference target nevertheless lost 0.283 mAP and 0.193 P to its shuffled control. Ridge prediction increased held-class mean square error from 0.000347 to 0.000522 compared with using the original drawing. It reduced zero hits from 138 to 127 but increased low-precision queries from 1,006 to 1,076. Bat fell 6.91 precision points. Retire these two forms of averaging.
+
+## Can text supervision leave retrieval intact?
+
+[PromptKD](https://arxiv.org/abs/2403.02781) transfers predictions using stored text representations. [SpLIP](https://arxiv.org/abs/2407.04207) exchanges visual and textual prompts for retrieval. [ProGrad](https://arxiv.org/abs/2205.14865) uses alignment with the gradient of a reference KL. [Kang et al.](https://openaccess.thecvf.com/content/ICCV2025/papers/Kang_Dynamic_Multi-Layer_Null_Space_Projection_for_Vision-Language_Continual_Learning_ICCV_2025_paper.pdf) project VLM parameter updates for continual learning. Gradient projection itself has substantial precedent.
+
+The new constraint acts on the entire centered sketch-by-photo score matrix. With unit features S and P, the first-order effect of a feature update is dS P^T + S dP^T. Free projects the language gradient away from directions that affect this matrix. Forward additionally allows a nonnegative step towards the teacher scores after row centering. Line allows either sign. Half takes the mean of the original and forward gradients. These are approximate local constraints with regularization for repeated gallery features. They do not guarantee the same response after backpropagation through shared prompts and an SGD update. The loss value and domain gradients remain unchanged. An initial test caught the use of a projection identity that fails with ridge regularization. Correcting the denominator passed all 76 tests without changing tolerances.
+
+| Student | mAP@200 | P@200 | Zero hits | P below .20 |
+|---|---:|---:|---:|---:|
+| pathbase2 | 81.276 | 78.967 | 138 | 1006 |
+| pathforward2 | 79.555 | 77.115 | 145 | 1171 |
+| pathfree2 | 80.389 | 77.719 | 140 | 1080 |
+| pathline2 | 79.633 | 77.239 | 139 | 1145 |
+| pathhalf2 | 80.464 | 78.127 | 120 | 1028 |
+
+[Logs](results/kd_32flow.json) and [replay](results/kd_flowcheck32_replay.json). The half update reduced zero hits by 18 but added 22 low-precision queries. Mouse improved by 3.00 points while raccoon lost 7.52 and bat lost 6.65. The strict forward update lost 14.99 points on bat. The small gain on one diagnostic does not justify keeping this constraint.
+
+## Which text directions reverse a photo ranking?
+
+[D3still](https://openaccess.thecvf.com/content/CVPR2024/papers/Xie_D3still_Decoupled_Differential_Distillation_for_Asymmetric_Image_Retrieval_CVPR_2024_paper.pdf) already distills score differences in a teacher shortlist. [SeCo-SBIR](https://arxiv.org/abs/2608.03120) couples text and vision prompts and uses a perturbed reference branch. We test the response of a score difference to a shared vector of text coefficients. There is no change to the image or the inference rule.
+
+For unit sketch q and gallery difference d = p1 - pj, let T hold centered, normalized pairs of seen class prompts, each formed from the sum of the two template vectors before centering. The intercept is m = q.d. The tangent response is b = T(d - m q). Under a tangent edit, the sign of the renormalized margin is exactly the sign of m + 0.5 b.z. The flat comparison instead uses b = T d. The loss is the angle between teacher and student vectors [m, 0.5 b] divided by pi. This equals a disagreement probability under isotropic homogeneous coefficients, equivalent to a multivariate Cauchy edit after dividing by the intercept coordinate. This mathematical probe does not model how people edit sketches. We compare the first teacher photo against the next 16 in a batch. The permutation control shifts the student concept columns by one, leaving the intercept and candidates fixed. A ranking gain that survives permutation would weaken the interpretation that concept identity matters.

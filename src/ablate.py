@@ -180,6 +180,16 @@ def run(work,out,configs):
     out.mkdir(exist_ok=True, parents=True)
     results=dict(settings=vars(args),teacher_sha256=digest,classes=vsk.dataset.unseen_classes,
                  trainable=sum(x.numel() for x in initial.values()),runs={})
+    if any(c.get('interaction') for c in configs.values()):
+        from src.interactions import basis, interaction_loss
+        student_banks = [model.get_student_text_features(d) for d in ('sketch', 'photo')]
+        bases = [[basis(t) for t in banks] for banks in (student_banks, model.get_teacher_text_features())]
+        results['text_ranks'] = [[b.size(1) for b in pair] for pair in bases]
+    if any(c.get('redraw') for c in configs.values()):
+        from src.redraw import build as redraw_bank
+        redraws, results['redraw'] = redraw_bank(train.dataset, model.get_teacher_text_features()[0])
+        if grounding is None:
+            grounding = {}
     for key,cfg in configs.items():
         best = None
         evidence = PatchEvidence(model,cache_maps,cfg) if cfg.get('patch') else None
@@ -241,7 +251,17 @@ def run(work,out,configs):
             features=model(batch)
             photo,sketch,tp,ts=features[:4]
             dom=relational_kd_loss(sketch,photo,ts,tp,args.kd_temperature)
-            mod=modality(features,cfg,batch[-1],grounding)
+            language=features
+            if cfg.get('path_kd'):
+                from src.path_kd import language_branch
+                language=language_branch(features,cfg)
+            mod=modality(language,cfg,batch[-1],grounding)
+            if cfg.get('concept_order'):
+                from src.concept_order import concept_order
+                mod = mod + cfg.get('edit_weight', 1.) * concept_order(features, cfg)
+            if cfg.get('interaction'):
+                term = interaction_loss(features, bases, cfg['interaction'])
+                mod = mod + cfg.get('interaction_weight', .25) * term
             if cfg.get('shape'):
                 mod = mod + cfg['shape'] * shape_loss(features,shape_bank,cfg)
             if evidence:
@@ -269,9 +289,9 @@ def run(work,out,configs):
             return torch.stack([dom.detach(),mod.detach()])
 
         for epoch in range(cfg.get("epochs",5)):
-            if evidence:
+            if evidence or cfg.get('redraw'):
                 if cfg.get('graph'):
-                    raise ValueError('Patch KD requires per-batch indices')
+                    raise ValueError('Patch and redraw KD require per-batch indices')
                 train.sampler.epoch = epoch
                 order = torch.tensor([i for _,i in train.sampler][:len(train)*args.batch_size],device='cuda').view(len(train),-1)
             train.sampler.epoch = epoch
@@ -289,6 +309,8 @@ def run(work,out,configs):
             else:
                 batches = ([x.cuda(non_blocking=True) for x in batch] for batch in train)
             for j,batch in enumerate(batches):
+                if cfg.get('redraw'):
+                    grounding['redraw'] = redraws[cfg['redraw']].index_select(0, order[j])
                 if not cfg.get('graph') or j<4:
                     if cfg.get('graph'):
                         side = torch.cuda.Stream()
