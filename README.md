@@ -4,7 +4,7 @@ The joint target is 82 mAP@200 and 80 P@200 from one student. The experiments us
 
 [Verified checkpoint leaderboard](LEADERBOARD.md) lists the raw-image replay scores, configuration files and checkpoint digests. Rebuild it with `python leaderboard.py`.
 
-[G4 research notes and matched controls](RESEARCH_B32.md) cover 90 replayed checkpoints across text projections, repeated drawings, gradient constraints, sensitivity of gallery order to text edits and retrieval set semantics. The retained checkpoint is `dirtied2` at 81.535 mAP@200 and 79.278 P@200. The highest mAP belongs to `refroll2` at 81.575 and 79.269. Both use the change in gallery scores across two drawings of one training photo. Reference IDs provide extra training information. [Training configuration](configs/kd_32direct.json) and [paired query audit](results/redraw_query_audit.json).
+[G4 research notes and matched controls](RESEARCH_B32.md) cover 98 replayed checkpoints across text projections, repeated drawings, gradient constraints, sensitivity of gallery order to text edits and retrieval set semantics. The retained checkpoint is `dirtied2` at 81.535 mAP@200 and 79.278 P@200. The highest mAP belongs to `refroll2` at 81.575 and 79.269. Both use the change in gallery scores across two drawings of one training photo. Reference IDs provide extra training information. [Training configuration](configs/kd_32direct.json) and [paired query audit](results/redraw_query_audit.json).
 
 ## G4 replication on December 17, 2026
 
@@ -34,7 +34,7 @@ All 69 tests passed. The [G4 replay](results/kd_witnesscheck32_replay.json) uses
 
 ## Original-image study
 
-The strongest verified joint result is **81.430 mAP@200 and 79.119 P@200** from `depthmass2` on the same checkpoint. See `results/kd_depthcheck32_replay.json`. The targets remain 0.570 and 0.881 points away.
+The earlier A100 study reached **81.430 mAP@200 and 79.119 P@200** from `depthmass2` on the same checkpoint. See `results/kd_depthcheck32_replay.json`. The gaps at that stage were 0.570 and 0.881 points.
 
 For each training sketch the teacher ranks seen training photos. We move its true-class text probability one quarter of the way toward its precision at 200. Relative odds among the other 103 classes stay fixed. Two independent prompts per block and the shared alternatives loss match `twopool2`. The student uses only visual embeddings during retrieval. The domain objective remains unchanged.
 

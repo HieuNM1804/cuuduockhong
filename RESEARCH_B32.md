@@ -218,3 +218,20 @@ We crossed student prompt initialization, sketch order and per-sketch photo samp
 | 271 | 271 | 271 | 1 | 80.710 | 78.405 | 158 |
 
 Seven of eight runs peaked after one epoch. At fixed epoch 2, averaging over photo draws and both initializations, runs with matching initialization and order seeds exceeded those with different seeds by 1.403 mAP and 1.396 P. This is a descriptive interaction for two values of each factor. It does not show a general benefit from equal seeds. [Training log](results/kd_32factor.json) and [replay](results/kd_factorcheck32_replay.json).
+
+## Frozen CLIP details beyond the seen text contrasts
+
+We remove the 103 directions of the 104 training class text contrasts separately for each branch. The student matches the remaining direction in frozen ViT-B/32. Photo targets use the original photo. Sketch targets use either the original sketch, the mean of other drawings of the same reference, or the mean from another reference of the same class. Full retains the entire original feature. The first four runs extend AP calibration and the last four extend the cyclic shift. The auxiliary coefficient before the modality multiplier is 1.0. All 94 tests passed on Colab G4.
+
+| Student | mAP@200 | P@200 | Zero hits | P below .20 |
+|---|---:|---:|---:|---:|
+| keepsame2 | 79.937 | 77.612 | 125 | 1064 |
+| keepdifferent2 | 79.830 | 77.500 | 111 | 1057 |
+| keepself2 | 79.415 | 77.210 | 119 | 1103 |
+| keepfull2 | 79.507 | 77.123 | 127 | 1081 |
+| shiftsame2 | 79.951 | 77.584 | 123 | 1066 |
+| shiftdifferent2 | 79.651 | 77.328 | 117 | 1082 |
+| shiftself2 | 79.338 | 77.114 | 122 | 1107 |
+| shiftfull2 | 79.462 | 77.074 | 133 | 1083 |
+
+The mean cosine was .953 for same-reference targets and .936 for different references. All variants lost on both scores against their own control. Fewer complete misses coincided with more sketches below .20 precision. No checkpoint was replaced. [Log](results/kd_32keep.json) and [replay](results/kd_keepcheck32_replay.json).

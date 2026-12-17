@@ -197,6 +197,11 @@ def run(work,out,configs):
         model.eval()
         frames = dictionary(model)
         references_by_kind, results['reference_pairs'] = references(train.dataset)
+    if any(c.get('preserve') for c in configs.values()):
+        from src.preserve import Preserve
+        model.eval()
+        fixed = Preserve(model,resident)
+        results['frozen_reference'] = fixed.stats
     for key,cfg in configs.items():
         best = None
         transfer = None
@@ -292,6 +297,11 @@ def run(work,out,configs):
                 from src.path_kd import language_branch
                 language=language_branch(features,cfg)
             mod=modality(language,cfg,batch[-1],grounding)
+            if cfg.get('preserve'):
+                if cfg.get('graph'):
+                    raise ValueError('Frozen targets require current indices')
+                indices = resident.orders[epoch][:,j]
+                mod = mod + cfg['keep_weight']*fixed.loss(features,indices,cfg['preserve'])
             if cfg.get('redraw_rank'):
                 idx = peers[resident.orders[epoch][0,j]]
                 mod = mod + cfg['redraw_weight'] * redraw_loss(model,features,resident,idx,frames,cfg,transfer)
