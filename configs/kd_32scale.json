@@ -1,0 +1,45 @@
+{
+  "sketchup": {
+    "lr": 0.05,
+    "epochs": 3,
+    "early_stop": true,
+    "diagnostic_avg": false,
+    "exact": true,
+    "tokens": 2,
+    "adaptive": false,
+    "sk_w": 2.0,
+    "tail": 0.25
+  },
+  "sketchref": {
+    "lr": 0.05,
+    "epochs": 3,
+    "early_stop": true,
+    "diagnostic_avg": false,
+    "exact": true,
+    "tokens": 2,
+    "adaptive": false,
+    "sk_w": 2.0
+  },
+  "poolup": {
+    "lr": 0.05,
+    "epochs": 3,
+    "early_stop": true,
+    "diagnostic_avg": false,
+    "exact": true,
+    "tokens": 2,
+    "adaptive": false,
+    "sk_w": 1.5,
+    "tail": 0.75
+  },
+  "bothup": {
+    "lr": 0.05,
+    "epochs": 3,
+    "early_stop": true,
+    "diagnostic_avg": false,
+    "exact": true,
+    "tokens": 2,
+    "adaptive": false,
+    "sk_w": 2.0,
+    "tail": 0.75
+  }
+}

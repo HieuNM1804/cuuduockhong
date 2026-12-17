@@ -114,12 +114,20 @@ def modality(features, cfg, labels=None, grounding=None):
         weight = None
         if cfg.get('coverage') and name == 'sk':
             from src.coverage import coverage, precision_weight, depth_target
-            fraction = coverage(tx, labels, grounding['photo_bank'])
             mode = cfg['coverage']
-            if mode == 'mass':
-                target = depth_target(target, labels, fraction, cfg.get('depth_mix', .25))
+            mix = cfg.get('depth_mix', .25)
+            if mode == 'prefix':
+                from src.coverage import ranked_classes, prefix_target
+                ranked = ranked_classes(tx, grounding['photo_bank'], 200)
+                target = prefix_target(target, labels, ranked, mix, cfg.get('rank_stat', 'ap'))
             else:
-                weight = precision_weight(s/temp, labels, fraction, mode)
+                fraction = coverage(tx, labels, grounding['photo_bank'],
+                                    statistic=cfg.get('rank_stat', 'precision'))
+                if mode == 'mass':
+                    target = depth_target(target, labels, fraction, mix,
+                                          cfg.get('depth_direction', 'both'))
+                else:
+                    weight = precision_weight(s/temp, labels, fraction, mode)
         loss = divergence(s/temp, target, cfg.get('kl', 'sym'), weight)
         terms.append(scale*loss)
     result = sum(terms)
@@ -211,17 +219,23 @@ def concept_ranking(student, teacher, labels, cfg):
 def route_targets(text, images, labels, cols, cfg):
     """Condition text transfer on teacher retrieval outside the true class."""
     q, g = [unit(x.detach()) for x in images]
-    scores = q @ g.T / cfg.get('route_temp', .07)
+    # A shared gallery translation changes all scores in a row by one
+    # constant. Subtract before multiplication to make equal keys exact.
+    temp = cfg.get('route_temp', .07)
+    forward = (q @ (g - g[:1]).T) / temp
+    reverse = (g @ (q - q[:1]).T) / temp
     same = labels[:,None] == labels[None,:]
     count = same.sum(0).float()
     def one_way(sim, a, b):
         # Each alternative category receives equal prior regardless of batch count.
-        weights = (sim - count.log()).masked_fill(same, -1e4).softmax(-1)
-        evidence = weights @ b
-        # Remove attractive gallery concepts even if they occur frequently.
-        prior = (~same).float() / count
-        prior = prior / prior.sum(-1,keepdim=True).clamp_min(1.)
-        residual = (evidence - prior @ b) * (~same).any(-1,keepdim=True)
+        # Center before applying class priors to avoid cancellation at high logits.
+        # Subtract probabilities before the matmul. Uniform evidence must cancel.
+        centered = sim - sim.amax(-1, keepdim=True)
+        prior = (-count.log()).expand_as(sim).masked_fill(same, -torch.inf)
+        valid = (~same).any(-1,keepdim=True)
+        prior = prior.masked_fill(~valid, 0.)
+        delta = (centered + prior).softmax(-1) - prior.softmax(-1)
+        residual = (delta * valid) @ b
         base = (a+b)*.5 if cfg.get('pool',True) else a
         return (base + cfg['route'] * residual).gather(1,cols)/cfg.get('tail_temp',.035)
-    return one_way(scores,*text), one_way(scores.T,*text[::-1])
+    return one_way(forward,*text), one_way(reverse,*text[::-1])

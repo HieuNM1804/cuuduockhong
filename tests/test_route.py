@@ -18,6 +18,16 @@ class RouteTest(unittest.TestCase):
         for x in targets:
             torch.testing.assert_close(x,pooled,atol=1.e-5,rtol=1.e-5)
 
+    def test_uniform_with_large_logits_and_repeated_classes(self):
+        text = [torch.arange(30).view(5,6).float(), torch.eye(5,6)]
+        images = [torch.ones(5,7)] * 2
+        for y in (self.y,torch.zeros_like(self.y)):
+            cols = torch.arange(5)[None]
+            cols = cols + (cols>=y[:,None]).long()
+            target = route_targets(text,images,y,cols,{'route':1,'route_temp':1.e-5})
+            for x in target:
+                torch.testing.assert_close(x, (sum(text)/2).gather(1,cols)/.035, rtol=0, atol=0)
+
     def test_gradient_and_mask(self):
         t=[x.requires_grad_() for x in self.text]
         v=[x.requires_grad_() for x in self.img]

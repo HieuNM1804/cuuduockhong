@@ -267,6 +267,12 @@ All 54 tests passed on Colab. See `results/kd_withincheck32_replay.json` for raw
 | twopool2 | 582 | 95 | 689 | 348 |
 | two2 | 580 | 95 | 681 | 361 |
 | colkd2 | 594 | 96 | 636 | 348 |
+| depthmass2 | 584 | 102 | 638 | 341 |
+| masslarge2 | 583 | 94 | 648 | 351 |
+
+For `depthmass2`, 65 giraffe sketches that the teacher retrieves well fall below .20 student precision. Among their 13,000 returned photos, 7,091 are cows. The scalar calibration preserves the relative probabilities of the incorrect classes. This motivates measuring whether transferring the identities of the competing classes can help. The class names in this analysis never enter training.
+
+`results/kd_32direction.json` and `results/kd_32fraction.json` contain training-time scores. At epoch 2, `apmass` reached 81.489 mAP and 79.185 P using teacher AP@200 instead of precision. These two studies lack a separate raw-image replay here and do not enter the verified leaderboard. `masslarge2` above is a diagnostic from saved features.
 
 In `ident3`, 104 of the 583 misses are seagulls. For `twopool2` the count drops to 68 while mouse misses rise from 51 to 80. The biggest cumulative teacher advantages for `ident3` are seagull, saw and scissors. The two-token configuration still struggles with broad coverage of the top 200. Class-level data are in `results/query_audit.json`. The failure counts overlap and should not be added.
 
@@ -295,6 +301,31 @@ All 61 tests passed on Colab. See `results/kd_depthcheck32_replay.json` for raw-
 | 25% probability interpolation | depthmass2 | 81.430 | 79.119 | 142 |
 | Trust weighting | depthtrust3 | 80.844 | 78.634 | 182 |
 | Gap weighting | depthgap3 | 81.094 | 78.827 | 163 |
+
+## Shared output prompts
+
+A shared dictionary of 32 learned directions adds 16,384 parameters to the two-token student. Centered softmax weights produce an update tangent to the image embedding. Both branches use the same dictionary and no test-time labels or gallery statistics. Compare with `twopool2` and `two2`.
+
+All 61 tests passed on Colab. See `results/kd_outpromptcheck32_replay.json` for raw-image verification.
+
+| Setting | Checkpoint | mAP@200 | P@200 | Zero hits |
+|---|---|---:|---:|---:|
+| Strength .25 with alternatives | outpool2 | 80.558 | 78.165 | 148 |
+| Strength .25 without alternatives | outref2 | 80.429 | 78.172 | 135 |
+| Strength .75 with alternatives | outstrong3 | 79.435 | 77.364 | 165 |
+
+## Relative weights with two tokens
+
+LR .05, two independent prompts at all twelve blocks, sketch and photo temperatures .02 and .15. The shared alternatives term uses .035. The three runs with sketch coefficient 2 form a direct weight comparison. Compare against `two2` and `twopool2` at sketch coefficient 1.5.
+
+All 61 tests passed on Colab. See `results/kd_scalecheck32_replay.json` for raw-image verification.
+
+| Setting | Checkpoint | mAP@200 | P@200 | Zero hits |
+|---|---|---:|---:|---:|
+| Sketch 2, alternatives .25 | sketchup3 | 80.703 | 78.512 | 169 |
+| Sketch 2, full class only | sketchref3 | 80.796 | 78.508 | 159 |
+| Sketch 1.5, alternatives .75 | poolup2 | 80.678 | 78.353 | 156 |
+| Sketch 2, alternatives .75 | bothup2 | 80.632 | 78.500 | 161 |
 
 ## What is missing from the student
 

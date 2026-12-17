@@ -1,0 +1,54 @@
+{
+  "masshalf": {
+    "lr": 0.05,
+    "sk_w": 1.5,
+    "epochs": 3,
+    "early_stop": true,
+    "diagnostic_avg": false,
+    "exact": true,
+    "tokens": 2,
+    "adaptive": false,
+    "coverage": "mass",
+    "depth_mix": 0.5,
+    "tail": 0.25
+  },
+  "masslarge": {
+    "lr": 0.05,
+    "sk_w": 1.5,
+    "epochs": 3,
+    "early_stop": true,
+    "diagnostic_avg": false,
+    "exact": true,
+    "tokens": 2,
+    "adaptive": false,
+    "coverage": "mass",
+    "depth_mix": 0.75,
+    "tail": 0.25
+  },
+  "massalone": {
+    "lr": 0.05,
+    "sk_w": 1.5,
+    "epochs": 3,
+    "early_stop": true,
+    "diagnostic_avg": false,
+    "exact": true,
+    "tokens": 2,
+    "adaptive": false,
+    "coverage": "mass",
+    "depth_mix": 0.25,
+    "tail": 0.0
+  },
+  "masslight": {
+    "lr": 0.05,
+    "sk_w": 1.5,
+    "epochs": 3,
+    "early_stop": true,
+    "diagnostic_avg": false,
+    "exact": true,
+    "tokens": 2,
+    "adaptive": false,
+    "coverage": "mass",
+    "depth_mix": 0.125,
+    "tail": 0.25
+  }
+}

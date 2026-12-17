@@ -14,7 +14,9 @@ def audit(w):
     assert y.shape == (12694,) and z.shape == (12552,)
     states = {'teacher':'teacher', 'ident3':'kd_ident32_ident3',
               'twopool2':'kd_32two_twopool2', 'two2':'kd_32two_two2',
-              'colkd2':'kd_32columns_colkd2'}
+              'colkd2':'kd_32columns_colkd2',
+              'depthmass2':'kd_32depth_depthmass2',
+              'masslarge2':'kd_32fraction_masslarge2'}
     stats = {}
     missing = []
     for tag, file in states.items():
@@ -44,4 +46,13 @@ def audit(w):
                         late=int((mask & (first > 20) & (tf == 1)).sum()),
                         most_retrieved={names[j]: int(dominant[j]) for j in dominant.topk(3).indices if dominant[j]})
         report['runs'][tag] = {'all': group(y>=0), 'classes': {k:group(y==i) for i,k in enumerate(names)}}
+    if 'depthmass2' in stats:
+        base = stats['depthmass2'][0]
+        for tag, (values, _, _) in stats.items():
+            delta = values - base
+            report['runs'][tag]['vs_depthmass2'] = dict(
+                wins=int((delta > 0).sum()), losses=int((delta < 0).sum()),
+                rescued=int(((values > 0) & (base == 0)).sum()),
+                lost=int(((values == 0) & (base > 0)).sum()),
+                by_class={k:float(delta[y == i].mean()) for i,k in enumerate(names)})
     return report
