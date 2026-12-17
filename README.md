@@ -4,7 +4,7 @@ The joint target is 82 mAP@200 and 80 P@200 from one student. The experiments us
 
 [Verified checkpoint leaderboard](LEADERBOARD.md) lists the raw-image replay scores, configuration files and checkpoint digests. Rebuild it with `python leaderboard.py`.
 
-[G4 research notes and matched controls](RESEARCH_B32.md) cover 40 replayed checkpoints across text projections, repeated drawings, gradient constraints, sensitivity of gallery order to text edits and retrieval set semantics. The retained checkpoint is unchanged.
+[G4 research notes and matched controls](RESEARCH_B32.md) cover 59 replayed checkpoints across text projections, repeated drawings, gradient constraints, sensitivity of gallery order to text edits and retrieval set semantics. The retained checkpoint is `dirtied2` at 81.535 mAP@200 and 79.278 P@200. The highest mAP belongs to `dirph2` at 81.573 and 79.265. Both use the change in gallery scores across two drawings of one training photo. Reference IDs provide extra training information. [Training configuration](configs/kd_32direct.json) and [paired query audit](results/redraw_query_audit.json).
 
 ## G4 replication on December 17, 2026
 
@@ -17,7 +17,7 @@ The joint target is 82 mAP@200 and 80 P@200 from one student. The experiments us
 
 The first two rows share the same SHA-256 digest `d1598b50e59e91703584406372eca3645fc2f5f6a7025a7438e95fbfb55b632f`. Replaying those weights changed each metric by less than 0.006 points. Training from scratch on G4 changed the prompt. The G4 run selected epoch 2 over epoch 3 (81.238, 78.951) by joint margin. Seed 42 alone cannot establish a hardware effect.
 
-The G4 AP variant used average precision among the retrieved hits to calibrate target class mass. The LR drop after epoch 2 cannot explain its epoch 2 score. Mixing the full class distribution of relevant prefixes into text targets reached 80.943 and 78.597. The frequency control reached 80.995 and 78.725. See [all epochs](results/kd_32prefix.json). We retain the original student.
+The G4 AP variant used average precision among the retrieved hits to calibrate target class mass. The LR drop after epoch 2 cannot explain its epoch 2 score. Mixing the full class distribution of relevant prefixes into text targets reached 80.943 and 78.597. The frequency control reached 80.995 and 78.725. See [all epochs](results/kd_32prefix.json). At that stage we kept the original student.
 
 ## G4 rerun of the highest training log and matched alternatives
 

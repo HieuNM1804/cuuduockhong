@@ -6,18 +6,35 @@ The epoch is the last digit of the checkpoint name. Open the configuration and u
 
 | Checkpoint | mAP@200 | P@200 | Joint margin | Zero hits | Tokens | Configuration | SHA-256 prefix |
 |---|---:|---:|---:|---:|---:|---|---|
+| [dirtied2](results/kd_directcheck32_replay.json) | 81.535 | 79.278 | -0.722 | 144 | 2 | [kd_32direct](configs/kd_32direct.json) | `ba51c7cac1d2` |
+| [dirph2](results/kd_directcheck32_replay.json) | 81.573 | 79.265 | -0.735 | 140 | 2 | [kd_32direct](configs/kd_32direct.json) | `03d6fea25998` |
+| [changeweak2](results/kd_changecheck32_replay.json) | 81.483 | 79.238 | -0.762 | 153 | 2 | [kd_32change](configs/kd_32change.json) | `41e86d6c31c5` |
+| [lowtext2](results/kd_lowcheck32_replay.json) | 81.483 | 79.238 | -0.762 | 153 | 2 | [kd_32low](configs/kd_32low.json) | `e480911cc3f8` |
+| [changerand2](results/kd_changecheck32_replay.json) | 81.512 | 79.192 | -0.808 | 138 | 2 | [kd_32change](configs/kd_32change.json) | `b77276a5e51d` |
+| [dirsplit2](results/kd_directcheck32_replay.json) | 81.489 | 79.163 | -0.837 | 139 | 2 | [kd_32direct](configs/kd_32direct.json) | `20e5eed17bec` |
+| [dirrandom2](results/kd_directcheck32_replay.json) | 81.420 | 79.137 | -0.863 | 153 | 2 | [kd_32direct](configs/kd_32direct.json) | `a4bc45eb3638` |
+| [dirraw2](results/kd_directcheck32_replay.json) | 81.453 | 79.128 | -0.872 | 140 | 2 | [kd_32direct](configs/kd_32direct.json) | `0aa6365bc64a` |
 | [depthmass2](results/kd_depthcheck32_replay.json) | 81.430 | 79.119 | -0.881 | 142 | 2 | [kd_32depth](configs/kd_32depth.json) | `d1598b50e59e` |
+| [dirsk2](results/kd_directcheck32_replay.json) | 81.397 | 79.114 | -0.886 | 132 | 2 | [kd_32direct](configs/kd_32direct.json) | `7fa005608259` |
+| [changetext2](results/kd_changecheck32_replay.json) | 81.340 | 79.100 | -0.900 | 138 | 2 | [kd_32change](configs/kd_32change.json) | `e1eab9234b79` |
 | [setlight2](results/kd_setcheck32_replay.json) | 81.398 | 79.081 | -0.919 | 132 | 2 | [kd_32set](configs/kd_32set.json) | `158f8c44e9c9` |
+| [lowrandom2](results/kd_lowcheck32_replay.json) | 81.372 | 79.077 | -0.923 | 132 | 2 | [kd_32low](configs/kd_32low.json) | `37d6292b54ab` |
 | [seenprecision2](results/kd_witnesscheck32_replay.json) | 81.318 | 79.069 | -0.931 | 133 | 2 | [kd_32witness](configs/kd_32witness.json) | `f2d448275211` |
 | [seenboundary2](results/kd_witnesscheck32_replay.json) | 81.300 | 79.069 | -0.931 | 140 | 2 | [kd_32witness](configs/kd_32witness.json) | `d9677d247e8b` |
+| [changebase2](results/kd_changecheck32_replay.json) | 81.376 | 79.066 | -0.934 | 135 | 2 | [kd_32change](configs/kd_32change.json) | `7dc48f063396` |
 | [apcontrol2](results/kd_planecheck32_replay.json) | 81.376 | 79.066 | -0.934 | 135 | 2 | [kd_32plane](configs/kd_32plane.json) | `2f5612709c63` |
 | [apstep2](results/kd_prefixcheck32_replay.json) | 81.376 | 79.066 | -0.934 | 135 | 2 | [kd_32prefix](configs/kd_32prefix.json) | `cb210efbff94` |
 | [setap2](results/kd_setcheck32_replay.json) | 81.376 | 79.066 | -0.934 | 135 | 2 | [kd_32set](configs/kd_32set.json) | `26cbce03c4a6` |
 | [repeatap2](results/kd_witnesscheck32_replay.json) | 81.376 | 79.066 | -0.934 | 135 | 2 | [kd_32witness](configs/kd_32witness.json) | `9d79641e70e1` |
+| [changeroll2](results/kd_changecheck32_replay.json) | 81.385 | 79.065 | -0.935 | 132 | 2 | [kd_32change](configs/kd_32change.json) | `48f73d7e1355` |
+| [lowraw2](results/kd_lowcheck32_replay.json) | 81.371 | 79.057 | -0.943 | 142 | 2 | [kd_32low](configs/kd_32low.json) | `3171acdadc1f` |
 | [setaplang2](results/kd_setcheck32_replay.json) | 81.342 | 79.049 | -0.951 | 134 | 2 | [kd_32set](configs/kd_32set.json) | `6affcf121cdc` |
 | [ident3](results/ident_replay.json) | 81.302 | 79.040 | -0.960 | 152 | 3 | [kd_ident32](configs/kd_ident32.json) | `f0211fb65a3e` |
+| [lowroll2](results/kd_lowcheck32_replay.json) | 81.351 | 79.010 | -0.990 | 157 | 2 | [kd_32low](configs/kd_32low.json) | `d35fe435d3d4` |
 | [editslope2](results/kd_editcheck32_replay.json) | 81.267 | 78.999 | -1.001 | 133 | 2 | [kd_32edit](configs/kd_32edit.json) | `2d5b09944cd2` |
 | [sensitivity2](results/kd_planecheck32_replay.json) | 81.267 | 78.999 | -1.001 | 133 | 2 | [kd_32plane](configs/kd_32plane.json) | `af1bcc66f04d` |
+| [changeraw2](results/kd_changecheck32_replay.json) | 81.300 | 78.998 | -1.002 | 141 | 2 | [kd_32change](configs/kd_32change.json) | `592460d66f47` |
+| [lowshuffle2](results/kd_lowcheck32_replay.json) | 81.234 | 78.971 | -1.029 | 145 | 2 | [kd_32low](configs/kd_32low.json) | `6989374c8c51` |
 | [twopool2](results/kd_twocheck32_replay.json) | 81.391 | 78.970 | -1.030 | 138 | 2 | [kd_32two](configs/kd_32two.json) | `d9a98684e7fa` |
 | [drawbase2](results/kd_drawcheck32_replay.json) | 81.276 | 78.967 | -1.033 | 138 | 2 | [kd_32draw](configs/kd_32draw.json) | `9ef4be110c57` |
 | [editbase2](results/kd_editcheck32_replay.json) | 81.276 | 78.967 | -1.033 | 138 | 2 | [kd_32edit](configs/kd_32edit.json) | `c556b7c04596` |
@@ -30,6 +47,7 @@ The epoch is the last digit of the checkpoint name. Open the configuration and u
 | [setsoft2](results/kd_setcheck32_replay.json) | 81.251 | 78.957 | -1.043 | 139 | 2 | [kd_32set](configs/kd_32set.json) | `b18980decfd0` |
 | [colkd2](results/kd_columnscheck32_replay.json) | 81.294 | 78.949 | -1.051 | 151 | 2 | [kd_32columns](configs/kd_32columns.json) | `771fce6365ef` |
 | [pairresidual2](results/kd_paircheck32_replay.json) | 81.324 | 78.949 | -1.051 | 140 | 2 | [kd_32pair](configs/kd_32pair.json) | `7614c50fa482` |
+| [dirstrong2](results/kd_directcheck32_replay.json) | 81.237 | 78.935 | -1.065 | 135 | 2 | [kd_32direct](configs/kd_32direct.json) | `286d4be07649` |
 | [apearly2](results/kd_prefixcheck32_replay.json) | 81.275 | 78.925 | -1.075 | 136 | 2 | [kd_32prefix](configs/kd_32prefix.json) | `e3b870740f41` |
 | [meanres2](results/kd_withincheck32_replay.json) | 81.134 | 78.910 | -1.090 | 153 | 2 | [kd_32within](configs/kd_32within.json) | `e16184be5d4a` |
 | [editreverse2](results/kd_editcheck32_replay.json) | 81.156 | 78.903 | -1.097 | 139 | 2 | [kd_32edit](configs/kd_32edit.json) | `368d0ead0909` |
@@ -37,6 +55,7 @@ The epoch is the last digit of the checkpoint name. Open the configuration and u
 | [planecontrastroll2](results/kd_planecheck32_replay.json) | 81.252 | 78.879 | -1.121 | 127 | 2 | [kd_32plane](configs/kd_32plane.json) | `6f21620ecd88` |
 | [apresponse2](results/kd_planecheck32_replay.json) | 81.265 | 78.876 | -1.124 | 125 | 2 | [kd_32plane](configs/kd_32plane.json) | `96260d8e4341` |
 | [editflat2](results/kd_editcheck32_replay.json) | 81.093 | 78.876 | -1.124 | 142 | 2 | [kd_32edit](configs/kd_32edit.json) | `2ec925dc6fe9` |
+| [changeshuffle2](results/kd_changecheck32_replay.json) | 81.083 | 78.873 | -1.127 | 146 | 2 | [kd_32change](configs/kd_32change.json) | `56445d1bb21e` |
 | [halfres2](results/kd_withincheck32_replay.json) | 81.200 | 78.873 | -1.127 | 140 | 2 | [kd_32within](configs/kd_32within.json) | `51b8297834e4` |
 | [two2](results/kd_twocheck32_replay.json) | 81.149 | 78.873 | -1.127 | 147 | 2 | [kd_32two](configs/kd_32two.json) | `51d75077c809` |
 | [setlang2](results/kd_setcheck32_replay.json) | 81.133 | 78.867 | -1.133 | 143 | 2 | [kd_32set](configs/kd_32set.json) | `0eea73488811` |

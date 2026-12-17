@@ -113,3 +113,46 @@ Roll shifts the photo-to-language assignment by one slot on both sides, ID compa
 | setlight2 | 81.398 | 79.081 | 132 | 1018 |
 
 [Training log](results/kd_32set.json) and [raw-image replay](results/kd_setcheck32_replay.json). Light gained 0.022 mAP and 0.015 P over AP alone, with three fewer zero hits and two fewer queries below .20. At weight .25, adding the loss reduced both metrics with or without AP. The language loss without AP lost to the shifted control. With one seed, two epochs and no shifted control matched at .06, there is insufficient evidence for a semantic effect. Keep depthmass2.
+
+## What changes across two drawings of one photo?
+
+The same-reference experiment uses extra instance metadata in training. We match the filename prefix of each seen drawing to the reference photo in the same category and take a different drawing of that reference, cycling partners by epoch. The first pairing covers 57,585 sketches. Shuffling reference assignments within each class leaves 1,302 accidental matches in the first pairing. No second drawing is needed for inference.
+
+For two unit sketch features a and b, a gallery G of unit batch photo features and a centering matrix H, the teacher supplies the change in all centered scores (a - b) G^T H. For the student, insert a projector U^T U between the sketch difference and G^T. U has 56 orthonormal rows derived from 32 shape and 24 part contrasts, with sketch and photo CLIP prompts averaged before symmetric orthogonalization. We minimize one minus the cosine between these two score changes. This measures the change in all pairwise margins up to scale. It does not identify a causal change in one named part. A common rotation of the rows of U leaves the loss unchanged.
+
+The term is added to modality KD before its outer factor of two. The control uses AP calibration. Roll permutes projected photo coordinates alone. Random uses a fixed orthonormal frame with the same dimension. Raw uses all 512 dimensions. The two text runs at .05 repeat seed 42.
+
+| Student | Extra weight | mAP@200 | P@200 | Zero hits | P below .20 |
+|---|---:|---:|---:|---:|---:|
+| changebase2 | 0 | 81.376 | 79.066 | 135 | 1020 |
+| changetext2 | 0.25 | 81.340 | 79.100 | 138 | 1045 |
+| changeshuffle2 | 0.25 | 81.083 | 78.873 | 146 | 1031 |
+| changeroll2 | 0.25 | 81.385 | 79.065 | 132 | 1019 |
+| changerand2 | 0.25 | 81.512 | 79.192 | 138 | 1026 |
+| changeraw2 | 0.25 | 81.300 | 78.998 | 141 | 1031 |
+| changeweak2 | 0.05 | 81.483 | 79.238 | 153 | 1017 |
+| lowtext2 | 0.05 | 81.483 | 79.238 | 153 | 1017 |
+| lowshuffle2 | 0.05 | 81.234 | 78.971 | 145 | 1022 |
+| lowrandom2 | 0.05 | 81.372 | 79.077 | 132 | 1022 |
+| lowroll2 | 0.05 | 81.351 | 79.010 | 157 | 1042 |
+| lowraw2 | 0.05 | 81.371 | 79.057 | 142 | 1023 |
+
+At .05, the text projector beats the four matched controls. At .25, a random frame beats the text frame. The same-seed repeat does not establish stability. See the [first replay](results/kd_changecheck32_replay.json) and [matched replay](results/kd_lowcheck32_replay.json).
+
+## Which branch benefits from comparing drawings?
+
+We separately control which student branch receives the auxiliary gradient by detaching the opposite embeddings. Both branches continue to receive the original domain and modality terms. The last three configurations hold sketch supervision fixed at .05 in the text subspace and apply .25 to the photo branch in the specified space. The table shows raw-image scores from [Colab G4](results/kd_directcheck32_replay.json).
+
+| Run | Sketch | Photo | mAP@200 | P@200 | Zero hits | P below .20 |
+|---|---|---|---:|---:|---:|---:|
+| dirsk2 | text 0.05 | off | 81.397 | 79.114 | 132 | 1013 |
+| dirph2 | off | text 0.05 | 81.573 | 79.265 | 140 | 1000 |
+| dirrandom2 | off | random 0.25 | 81.420 | 79.137 | 153 | 1041 |
+| dirstrong2 | text 0.25 | off | 81.237 | 78.935 | 135 | 1023 |
+| dirsplit2 | text 0.05 | random 0.25 | 81.489 | 79.163 | 139 | 1026 |
+| dirraw2 | text 0.05 | raw 0.25 | 81.453 | 79.128 | 140 | 1026 |
+| dirtied2 | text 0.05 | text 0.25 | 81.535 | 79.278 | 144 | 1012 |
+
+The selected epoch is 2 in all 19 runs. With one seed and a two-epoch cap, dirtied2 gained 0.160 mAP and 0.212 P over the AP control. Its 0.013 P advantage over dirph2 is too small to establish that updating both branches helps. Photo-only dirph2 achieved higher mAP and fewer failures. The experiment lacks a shuffled-pair control at these asymmetric weights.
+
+The [paired audit](results/redraw_query_audit.json) uses saved training-time rankings, which can differ slightly from the evaluation on original images. Relative to changebase2, dirtied2 gained 5,517 hits across 12,694 queries. Correct-first queries with fewer than 100 hits dropped from 680 to 626. Of 135 zero-hit queries, 21 recovered. Another 30 lost every hit, including 29 with at most five hits before the change. Wheelchair gained 3,193 hits and window lost 1,856. This is evidence of a trade-off across categories.

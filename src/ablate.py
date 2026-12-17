@@ -190,6 +190,13 @@ def run(work,out,configs):
         redraws, results['redraw'] = redraw_bank(train.dataset, model.get_teacher_text_features()[0])
         if grounding is None:
             grounding = {}
+    if any(c.get('redraw_rank') for c in configs.values()):
+        from src.redraw_rank import dictionary, pairs as references, partners, redraw_loss
+        if resident is None:
+            raise ValueError('Use SBIR_RESIDENT=1 for paired drawings')
+        model.eval()
+        frames = dictionary(model)
+        references_by_kind, results['reference_pairs'] = references(train.dataset)
     for key,cfg in configs.items():
         best = None
         if cfg.get('occupancy'):
@@ -261,6 +268,9 @@ def run(work,out,configs):
                 from src.path_kd import language_branch
                 language=language_branch(features,cfg)
             mod=modality(language,cfg,batch[-1],grounding)
+            if cfg.get('redraw_rank'):
+                idx = peers[resident.orders[epoch][0,j]]
+                mod = mod + cfg['redraw_weight'] * redraw_loss(model,features,resident,idx,frames,cfg)
             if cfg.get('occupancy'):
                 mod = mod + cfg.get('set_weight', .25) * window(features)
             if cfg.get('concept_order'):
@@ -296,6 +306,10 @@ def run(work,out,configs):
             return torch.stack([dom.detach(),mod.detach()])
 
         for epoch in range(cfg.get("epochs",5)):
+            if cfg.get('redraw_rank'):
+                if cfg.get('graph'):
+                    raise ValueError('Extra sketch requires fresh indices')
+                peers = partners(references_by_kind[cfg.get('group','same')],epoch).cuda()
             if evidence or cfg.get('redraw'):
                 if cfg.get('graph'):
                     raise ValueError('Patch and redraw KD require per-batch indices')
