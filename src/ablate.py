@@ -192,6 +192,11 @@ def run(work,out,configs):
             grounding = {}
     for key,cfg in configs.items():
         best = None
+        if cfg.get('occupancy'):
+            from src.occupancy import Gallery
+            if cfg.get('graph'):
+                raise ValueError('Memory needs eager updates')
+            window = Gallery(cfg)
         evidence = PatchEvidence(model,cache_maps,cfg) if cfg.get('patch') else None
         output_hook = None
         if cfg.get('output_prompts'):
@@ -256,6 +261,8 @@ def run(work,out,configs):
                 from src.path_kd import language_branch
                 language=language_branch(features,cfg)
             mod=modality(language,cfg,batch[-1],grounding)
+            if cfg.get('occupancy'):
+                mod = mod + cfg.get('set_weight', .25) * window(features)
             if cfg.get('concept_order'):
                 from src.concept_order import concept_order
                 mod = mod + cfg.get('edit_weight', 1.) * concept_order(features, cfg)

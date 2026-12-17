@@ -1,0 +1,94 @@
+{
+  "setbase": {
+    "lr": 0.05,
+    "sk_w": 1.5,
+    "epochs": 2,
+    "early_stop": true,
+    "diagnostic_avg": false,
+    "exact": true,
+    "tokens": 2
+  },
+  "setlang": {
+    "lr": 0.05,
+    "sk_w": 1.5,
+    "epochs": 2,
+    "early_stop": true,
+    "diagnostic_avg": false,
+    "exact": true,
+    "tokens": 2,
+    "occupancy": "language"
+  },
+  "setroll": {
+    "lr": 0.05,
+    "sk_w": 1.5,
+    "epochs": 2,
+    "early_stop": true,
+    "diagnostic_avg": false,
+    "exact": true,
+    "tokens": 2,
+    "occupancy": "roll"
+  },
+  "setid": {
+    "lr": 0.05,
+    "sk_w": 1.5,
+    "epochs": 2,
+    "early_stop": true,
+    "diagnostic_avg": false,
+    "exact": true,
+    "tokens": 2,
+    "occupancy": "index"
+  },
+  "setsoft": {
+    "lr": 0.05,
+    "sk_w": 1.5,
+    "epochs": 2,
+    "early_stop": true,
+    "diagnostic_avg": false,
+    "exact": true,
+    "tokens": 2,
+    "occupancy": "softmax",
+    "set_tau": 0.025
+  },
+  "setap": {
+    "lr": 0.05,
+    "sk_w": 1.5,
+    "epochs": 2,
+    "early_stop": true,
+    "diagnostic_avg": false,
+    "exact": true,
+    "tokens": 2,
+    "adaptive": false,
+    "tail": 0.25,
+    "coverage": "mass",
+    "rank_stat": "ap"
+  },
+  "setaplang": {
+    "lr": 0.05,
+    "sk_w": 1.5,
+    "epochs": 2,
+    "early_stop": true,
+    "diagnostic_avg": false,
+    "exact": true,
+    "tokens": 2,
+    "adaptive": false,
+    "tail": 0.25,
+    "coverage": "mass",
+    "rank_stat": "ap",
+    "occupancy": "language"
+  },
+  "setlight": {
+    "lr": 0.05,
+    "sk_w": 1.5,
+    "epochs": 2,
+    "early_stop": true,
+    "diagnostic_avg": false,
+    "exact": true,
+    "tokens": 2,
+    "adaptive": false,
+    "tail": 0.25,
+    "coverage": "mass",
+    "rank_stat": "ap",
+    "occupancy": "language",
+    "set_weight": 0.06
+  }
+}

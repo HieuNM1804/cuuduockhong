@@ -92,3 +92,24 @@ For each seen class, let a be the unit sketch text and v the orthonormalized pho
 | apresponse2 | 81.265 | 78.876 | 125 | 1037 |
 
 [Training log](results/kd_32plane.json) and [raw-image replay](results/kd_planecheck32_replay.json). Sensitivity beat its shifted control by 0.267 mAP and 0.374 P, but was effectively tied with removing the term. The centered rotation fell below its shifted control on both metrics. AP plus rotation lost 10.91 precision points on cabin relative to the AP control. AP plus sensitivity reduced zero hits from 135 to 125 but increased queries below .20 from 1,020 to 1,037. Neither extension improved the AP control. Retain the previous checkpoint.
+
+## Which gallery photos convey the same concepts?
+
+In the [query audit](results/query_audit.json), 638 of 12,694 sketches for depthmass2 retrieved the correct category first yet fewer than 100 correct photos in the first 200. The teacher had 229 such queries. For the student, 140 were saw and 90 were window. Separately, 584 sketches scored at least .80 P for the teacher and below .20 for the student. These two sets can overlap.
+
+We test whether matching the semantic composition of a retrieved set helps. A queue holds 8,192 paired teacher and student photo features from the seen split. Student photo features are detached and can be 127 updates old. Teacher and student each use a sigmoid threshold with total inclusion mass 22. A bisection solves for the threshold and implicit differentiation accounts for its movement. Each photo contributes the same teacher distribution over 104 photo texts in both systems. The auxiliary symmetric KL compares the two pooled distributions and backpropagates only to the student sketch. The true category is unused in this extra term. The original domain loss is identical across runs.
+
+Roll shifts the photo-to-language assignment by one slot on both sides, ID compares slot weights directly and Soft uses softmax pooling. The last three runs start with AP calibration and use no extra term, weight .25 or weight .06, respectively. The results below use the original evaluator, with diagnostics collected separately. All 83 tests passed on Colab.
+
+| Student | mAP@200 | P@200 | Zero hits | P below .20 |
+|---|---:|---:|---:|---:|
+| setbase2 | 81.276 | 78.967 | 138 | 1006 |
+| setlang2 | 81.133 | 78.867 | 143 | 997 |
+| setroll2 | 81.228 | 78.901 | 136 | 1008 |
+| setid2 | 81.249 | 78.844 | 135 | 1028 |
+| setsoft2 | 81.251 | 78.957 | 139 | 1001 |
+| setap2 | 81.376 | 79.066 | 135 | 1020 |
+| setaplang2 | 81.342 | 79.049 | 134 | 1025 |
+| setlight2 | 81.398 | 79.081 | 132 | 1018 |
+
+[Training log](results/kd_32set.json) and [raw-image replay](results/kd_setcheck32_replay.json). Light gained 0.022 mAP and 0.015 P over AP alone, with three fewer zero hits and two fewer queries below .20. At weight .25, adding the loss reduced both metrics with or without AP. The language loss without AP lost to the shifted control. With one seed, two epochs and no shifted control matched at .06, there is insufficient evidence for a semantic effect. Keep depthmass2.
