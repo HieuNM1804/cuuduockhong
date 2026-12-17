@@ -129,8 +129,11 @@ def directed(a,b,g,ta,tb,tg,frames,cfg):
     raise ValueError(branch)
 
 
-def redraw_loss(model,features,resident,idx,frames,cfg):
+def redraw_loss(model,features,resident,idx,frames,cfg,transfer=None):
     p,q,tp,tq = features[:4]
     with torch.set_grad_enabled(cfg.get('redraw_branch')!='photo'):
         other = model.encode_student_image(resident.sk.index_select(0,idx),'sketch')
-    return directed(q, other, p, tq, resident.ts.index_select(0,idx), tp, frames, cfg)
+    target = resident.ts.index_select(0,idx)
+    if transfer is not None:
+        return transfer(q,other,p,tq,target,tp,cfg['photo_ratio'])
+    return directed(q,other,p,tq,target,tp,frames,cfg)

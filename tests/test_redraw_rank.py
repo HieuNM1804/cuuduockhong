@@ -66,3 +66,30 @@ class RedrawRank(unittest.TestCase):
         with self.assertRaises(ValueError):
             disjoint(torch.tensor([0,0,0,1,1]),torch.zeros(5),0)
         with self.assertRaises(ValueError): disjoint(g,c,-1)
+
+    def test_history_map(self):
+        from src.scoremap import ScoreMap
+        args = [torch.randn(24,12,requires_grad=True) for _ in range(6)]
+        basis=axes(self.g)
+        for mode in ['fit','placebo','transpose','polar_negative','permute','reverse']:
+            m=ScoreMap(basis,mode,stride=1)
+            loss=m(*args,5.)
+            if mode not in ('permute','reverse'):
+                torch.testing.assert_close(loss,6*match(*args,basis))
+            grad=torch.autograd.grad(loss,args,allow_unused=True)
+            self.assertTrue(all(torch.isfinite(x).all() for x in grad[:3]))
+            self.assertEqual(grad[3:],(None,None,None))
+            self.assertFalse(m.matrix.requires_grad)
+            torch.testing.assert_close(m.matrix.T @ m.matrix,torch.eye(6),atol=2e-5,rtol=1e-5)
+
+    def test_map_direction(self):
+        from src.scoremap import ScoreMap
+        b=torch.eye(6)
+        m=ScoreMap(b,'fit',stride=2)
+        target=b.roll(2,0)
+        m.observe(b,b,target)
+        torch.testing.assert_close(m.matrix,b)
+        m.observe(b,b,target)
+        torch.testing.assert_close(m.matrix,target)
+        fresh=ScoreMap(b,'fit')
+        torch.testing.assert_close(fresh.matrix,b)

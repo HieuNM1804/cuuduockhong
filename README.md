@@ -4,7 +4,7 @@ The joint target is 82 mAP@200 and 80 P@200 from one student. The experiments us
 
 [Verified checkpoint leaderboard](LEADERBOARD.md) lists the raw-image replay scores, configuration files and checkpoint digests. Rebuild it with `python leaderboard.py`.
 
-[G4 research notes and matched controls](RESEARCH_B32.md) cover 75 replayed checkpoints across text projections, repeated drawings, gradient constraints, sensitivity of gallery order to text edits and retrieval set semantics. The retained checkpoint is `dirtied2` at 81.535 mAP@200 and 79.278 P@200. The highest mAP belongs to `refroll2` at 81.575 and 79.269. Both use the change in gallery scores across two drawings of one training photo. Reference IDs provide extra training information. [Training configuration](configs/kd_32direct.json) and [paired query audit](results/redraw_query_audit.json).
+[G4 research notes and matched controls](RESEARCH_B32.md) cover 82 replayed checkpoints across text projections, repeated drawings, gradient constraints, sensitivity of gallery order to text edits and retrieval set semantics. The retained checkpoint is `dirtied2` at 81.535 mAP@200 and 79.278 P@200. The highest mAP belongs to `refroll2` at 81.575 and 79.269. Both use the change in gallery scores across two drawings of one training photo. Reference IDs provide extra training information. [Training configuration](configs/kd_32direct.json) and [paired query audit](results/redraw_query_audit.json).
 
 ## G4 replication on December 17, 2026
 

@@ -199,6 +199,12 @@ def run(work,out,configs):
         references_by_kind, results['reference_pairs'] = references(train.dataset)
     for key,cfg in configs.items():
         best = None
+        transfer = None
+        if cfg.get('score_map'):
+            from src.scoremap import ScoreMap
+            if cfg.get('redraw_branch') != 'split' or cfg.get('redraw_rank')!='text':
+                raise ValueError('ScoreMap expects two text projection branches')
+            transfer = ScoreMap(frames['text'],cfg['score_map'])
         if cfg.get('occupancy'):
             from src.occupancy import Gallery
             if cfg.get('graph'):
@@ -289,7 +295,7 @@ def run(work,out,configs):
             mod=modality(language,cfg,batch[-1],grounding)
             if cfg.get('redraw_rank'):
                 idx = peers[resident.orders[epoch][0,j]]
-                mod = mod + cfg['redraw_weight'] * redraw_loss(model,features,resident,idx,frames,cfg)
+                mod = mod + cfg['redraw_weight'] * redraw_loss(model,features,resident,idx,frames,cfg,transfer)
             if cfg.get('occupancy'):
                 mod = mod + cfg.get('set_weight', .25) * window(features)
             if cfg.get('concept_order'):

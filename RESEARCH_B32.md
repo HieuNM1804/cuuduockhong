@@ -185,3 +185,19 @@ Student initialization and order hashes in the [log](results/kd_32seed.json) mat
 | roll | 81.575 / 79.269 | 80.737 / 78.450 | 80.710 / 78.405 | 81.007 / 78.708 |
 
 Only the cyclic shift beats the AP control on both scores at all three seeds. It gains 0.361 mAP and 0.307 P on average, but increases zero hits in two seeds. The aligned model loses at seed 137. This weakens an interpretation based on matching the same named attribute. These comparisons use the unseen set for selection.
+
+## Learning a map from previous batches
+
+Student sketch differences and centered gallery features are projected onto the 56 directions. Maintain an exponential average of the cross moment between normalized sketch differences and normalized gallery rows weighted by the normalized teacher score change. Every 32 iterations use the orthogonal polar factor of the average for the next batches. The map receives no gradient and is absent from inference. We test matched, shifted, transpose and negated updates, two fixed permutations and different-reference pairs. The [training log](results/kd_32basis.json) records the identical initialization and batch orders. The [replay](results/kd_basischeck32_replay.json) uses original images.
+
+| Student | mAP@200 | P@200 | Zero hits | P below .20 |
+|---|---:|---:|---:|---:|
+| axisfit2 | 81.399 | 79.183 | 141 | 1011 |
+| axissham2 | 81.443 | 79.218 | 141 | 1026 |
+| axisback2 | 81.486 | 79.252 | 138 | 1013 |
+| axisneg2 | 81.387 | 79.127 | 139 | 1030 |
+| axisperm2 | 81.442 | 79.174 | 142 | 1030 |
+| axisrev2 | 81.288 | 79.044 | 153 | 1020 |
+| axisdiff2 | 81.332 | 79.106 | 153 | 1047 |
+
+The fitted map lost 0.045 mAP and 0.035 P to the shifted-target control. The transpose was best in this group and fell short of the fixed forward shift. The matched moment is not supported as the mechanism for the gain. All 91 tests passed on G4.
