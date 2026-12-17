@@ -201,3 +201,20 @@ Student sketch differences and centered gallery features are projected onto the 
 | axisdiff2 | 81.332 | 79.106 | 153 | 1047 |
 
 The fitted map lost 0.045 mAP and 0.035 P to the shifted-target control. The transpose was best in this group and fell short of the fixed forward shift. The matched moment is not supported as the mechanism for the gain. All 91 tests passed on G4.
+
+## Separating prompt initialization from sampling
+
+We crossed student prompt initialization, sketch order and per-sketch photo sampling at seeds 42 and 271. The domain loss and teacher cache stayed fixed. Eight cyclic-shift runs trained for two epochs on G4. The log records two prompt initialization hashes, two sketch order sequences and four combined sample order sequences. The two all-matching runs reproduce both previously reported metrics exactly, though checkpoint files have different digests. We did not verify tensor equality between the files.
+
+| Init | Order | Photos | Epoch | mAP@200 | P@200 | Zero hits |
+|---:|---:|---:|---:|---:|---:|---:|
+| 42 | 42 | 42 | 2 | 81.575 | 79.269 | 144 |
+| 271 | 42 | 42 | 1 | 79.663 | 77.611 | 142 |
+| 42 | 271 | 42 | 1 | 79.871 | 77.704 | 164 |
+| 42 | 42 | 271 | 1 | 80.985 | 78.787 | 163 |
+| 42 | 271 | 271 | 1 | 79.881 | 77.696 | 193 |
+| 271 | 271 | 42 | 1 | 80.804 | 78.611 | 173 |
+| 271 | 42 | 271 | 1 | 78.831 | 76.827 | 138 |
+| 271 | 271 | 271 | 1 | 80.710 | 78.405 | 158 |
+
+Seven of eight runs peaked after one epoch. At fixed epoch 2, averaging over photo draws and both initializations, runs with matching initialization and order seeds exceeded those with different seeds by 1.403 mAP and 1.396 P. This is a descriptive interaction for two values of each factor. It does not show a general benefit from equal seeds. [Training log](results/kd_32factor.json) and [replay](results/kd_factorcheck32_replay.json).

@@ -29,6 +29,20 @@ class ResidentTests(unittest.TestCase):
                     for x,y in zip(ref,actual,strict=True):
                         self.assertTrue(torch.equal(x.to(y.dtype),y))
 
+            before=resident.orders[0].clone()
+            resident.sampling(42,271)
+            self.assertFalse(resident.orders)
+            list(resident.epoch(0))
+            altered=resident.orders[0]
+            self.assertTrue(torch.equal(before[0],altered[0]))
+            self.assertFalse(torch.equal(before[1],altered[1]))
+            resident.sampling(271,271)
+            list(resident.epoch(0))
+            self.assertFalse(torch.equal(before[0],resident.orders[0][0]))
+            resident.sampling(42,42)
+            list(resident.epoch(0))
+            self.assertTrue(torch.equal(before,resident.orders[0]))
+
     def test_witness(self):
         torch.manual_seed(42)
         unit = lambda x: torch.nn.functional.normalize(x,dim=1)

@@ -237,9 +237,8 @@ def run(work,out,configs):
         trial_seed = cfg.get('student_seed',args.seed)
         seed_everything(trial_seed)
         if resident is not None:
-            if train.dataset.seed != trial_seed:
-                resident.orders.clear()
-            train.dataset.seed = train.sampler.seed = trial_seed
+            train.sampler.seed = cfg.get('order_seed',trial_seed)
+            resident.sampling(train.sampler.seed,cfg.get('photo_seed',trial_seed))
         elif trial_seed != args.seed:
             raise ValueError('Varying student seed needs resident sampling')
         params=[p for p in model.parameters() if p.requires_grad]
@@ -393,6 +392,9 @@ def run(work,out,configs):
                 if cfg.get("diagnostic_avg",True) and j>=cfg.get("start",300):
                     with torch.no_grad():torch._foreach_lerp_(running,params,1./(j+1-cfg.get("start",300)))
             if 'student_seed' in cfg:
+                for i,label in enumerate(('sketch_hash','photo_hash')):
+                    results.setdefault(label,{}).setdefault(key,[]).append(
+                        hashlib.sha256(resident.orders[epoch][i].cpu().numpy().tobytes()).hexdigest())
                 results.setdefault('order_hash',{}).setdefault(key,[]).append(
                     hashlib.sha256(resident.orders[epoch].cpu().numpy().tobytes()).hexdigest())
             live=[x.detach().clone() for x in params]

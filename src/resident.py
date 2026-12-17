@@ -26,6 +26,7 @@ class ResidentPairs:
         self.batch = loader.batch_size
         self.steps = len(loader)
         self.orders = {}
+        self.sketch_seed = ds.seed
         if not loader.drop_last or not isinstance(loader.sampler, WorkerInvariantSampler):
             raise ValueError('Expected the original epoch sampler with full batches')
         paths = ds.all_sketches_path + ds.all_photo_paths
@@ -53,10 +54,16 @@ class ResidentPairs:
             torch.cuda.synchronize()
         print('Resident images', pos, 'workers', workers, 'seconds', round(time.monotonic()-start, 2), flush=True)
 
+    def sampling(self, sketch_seed, photo_seed):
+        if (self.sketch_seed, self.dataset.seed) != (sketch_seed, photo_seed):
+            self.orders.clear()
+        self.sketch_seed = sketch_seed
+        self.dataset.seed = photo_seed
+
     def epoch(self, epoch):
         if epoch not in self.orders:
             ds = self.dataset
-            sampler = WorkerInvariantSampler(ds, ds.seed)
+            sampler = WorkerInvariantSampler(ds, self.sketch_seed)
             sampler.epoch = epoch
             order = [(i, *ds.pair_indices(e, i)) for e, i in sampler]
             order = order[:self.steps * self.batch]
