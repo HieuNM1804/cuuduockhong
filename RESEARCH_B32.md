@@ -62,3 +62,14 @@ The new constraint acts on the entire centered sketch-by-photo score matrix. Wit
 [D3still](https://openaccess.thecvf.com/content/CVPR2024/papers/Xie_D3still_Decoupled_Differential_Distillation_for_Asymmetric_Image_Retrieval_CVPR_2024_paper.pdf) already distills score differences in a teacher shortlist. [SeCo-SBIR](https://arxiv.org/abs/2608.03120) couples text and vision prompts and uses a perturbed reference branch. We test the response of a score difference to a shared vector of text coefficients. There is no change to the image or the inference rule.
 
 For unit sketch q and gallery difference d = p1 - pj, let T hold centered, normalized pairs of seen class prompts, each formed from the sum of the two template vectors before centering. The intercept is m = q.d. The tangent response is b = T(d - m q). Under a tangent edit, the sign of the renormalized margin is exactly the sign of m + 0.5 b.z. The flat comparison instead uses b = T d. The loss is the angle between teacher and student vectors [m, 0.5 b] divided by pi. This equals a disagreement probability under isotropic homogeneous coefficients, equivalent to a multivariate Cauchy edit after dividing by the intercept coordinate. This mathematical probe does not model how people edit sketches. We compare the first teacher photo against the next 16 in a batch. The permutation control shifts the student concept columns by one, leaving the intercept and candidates fixed. A ranking gain that survives permutation would weaken the interpretation that concept identity matters.
+
+| Student | mAP@200 | P@200 | Zero hits | P below .20 |
+|---|---:|---:|---:|---:|
+| editbase2 | 81.276 | 78.967 | 138 | 1006 |
+| edittangent2 | 81.166 | 78.856 | 141 | 1006 |
+| editpermute2 | 80.922 | 78.620 | 141 | 1015 |
+| editflat2 | 81.093 | 78.876 | 142 | 1004 |
+| editslope2 | 81.267 | 78.999 | 133 | 1012 |
+| editreverse2 | 81.156 | 78.903 | 139 | 1001 |
+
+[Logs](results/kd_32edit.json) and [original-image replay](results/kd_editcheck32_replay.json). All 78 tests passed. At epoch 2, edittangent exceeded the shifted control by 0.244 mAP and 0.235 P, yet fell below the unmodified baseline by 0.110 mAP and 0.111 P. Editslope dropped the intercept, leaving an angle between response vectors alone. It gained 0.032 P and lost 0.009 mAP against the baseline. Raccoon lost 5.65 precision points while seagull gained 2.98. This control does not have a matched permutation run, so the tangent result does not establish a semantic benefit for slope. No evidence yet warrants an improvement claim.
