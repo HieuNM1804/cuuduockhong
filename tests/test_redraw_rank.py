@@ -93,3 +93,10 @@ class RedrawRank(unittest.TestCase):
         torch.testing.assert_close(m.matrix,target)
         fresh=ScoreMap(b,'fit')
         torch.testing.assert_close(fresh.matrix,b)
+
+    def test_fade(self):
+        from src.redraw_rank import fade
+        self.assertEqual([fade(e, j, 3) for e in range(3) for j in range(3)],
+                         [1.,1.,1.,1.,.5,0.,0.,0.,0.])
+        with self.assertRaises(ValueError): fade(1,3,3)
+        self.assertAlmostEqual(sum(fade(1,j,899) for j in range(899)),449.5)

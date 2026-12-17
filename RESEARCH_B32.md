@@ -252,3 +252,20 @@ For each pair of sketches of a training photo, we compute the teacher difference
 | respweak2 | 81.384 | 79.025 | 157 | 1047 |
 
 The same and different reference maps have cosine .988. Shuffling the link between text and gallery responses beat the matched objective by 0.112 mAP and 0.191 P. The global statistic offers little evidence for reference specificity. [Log](results/kd_32response.json) and [replay](results/kd_responsecheck32_replay.json).
+
+## Does the second epoch benefit from less redraw supervision?
+
+We test a fivefold learning rate drop at the start of epoch two, a linear fade of the additional redraw gradient to zero through epoch two, or both. The domain and AP objectives are unchanged. Fixshift repeats the forward cyclic shift at constant learning rate. The AP-only drop control uses no redraw supervision. All 97 tests passed on Colab G4.
+
+| Student | mAP@200 | P@200 | Zero hits | P below .20 |
+|---|---:|---:|---:|---:|
+| dropbase2 | 81.275 | 78.925 | 136 | 1051 |
+| dropsame2 | 81.174 | 78.861 | 146 | 1039 |
+| fadesame2 | 81.509 | 79.275 | 145 | 1014 |
+| jointsame2 | 81.155 | 78.850 | 146 | 1038 |
+| dropshift2 | 81.473 | 79.091 | 152 | 1051 |
+| fadeshift2 | 81.517 | 79.230 | 144 | 1009 |
+| jointshift2 | 81.417 | 79.059 | 146 | 1051 |
+| fixshift2 | 81.575 | 79.269 | 144 | 1024 |
+
+All eight selected epoch two. With the learning rate drop, the shifted model beat AP alone by 0.199 mAP and 0.166 P. The aligned model fell below AP alone. No schedule surpassed the previous best joint score. [Log](results/kd_32tide.json) and [replay](results/kd_tidecheck32_replay.json).

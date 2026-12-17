@@ -312,7 +312,11 @@ def run(work,out,configs):
                 mod = mod + cfg['keep_weight']*fixed.loss(features,indices,cfg['preserve'])
             if cfg.get('redraw_rank'):
                 idx = peers[resident.orders[epoch][0,j]]
-                mod = mod + cfg['redraw_weight'] * redraw_loss(model,features,resident,idx,frames,cfg,transfer)
+                weight=cfg['redraw_weight']
+                if cfg.get('fade_redraw'):
+                    from src.redraw_rank import fade
+                    weight*=fade(epoch,j,len(train))
+                mod = mod + weight * redraw_loss(model,features,resident,idx,frames,cfg,transfer)
             if cfg.get('occupancy'):
                 mod = mod + cfg.get('set_weight', .25) * window(features)
             if cfg.get('concept_order'):

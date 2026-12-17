@@ -137,3 +137,14 @@ def redraw_loss(model,features,resident,idx,frames,cfg,transfer=None):
     if transfer is not None:
         return transfer(q,other,p,tq,target,tp,cfg['photo_ratio'])
     return directed(q,other,p,tq,target,tp,frames,cfg)
+
+
+def fade(epoch, step, steps):
+    """Use the complete auxiliary loss in epoch one and fade to zero in epoch two."""
+    if min(epoch, step) < 0 or steps < 2 or step >= steps:
+        raise ValueError('Invalid epoch, step or epoch size')
+    if epoch == 0:
+        return 1.
+    if epoch == 1:
+        return 1. - step / (steps - 1)
+    return 0.
